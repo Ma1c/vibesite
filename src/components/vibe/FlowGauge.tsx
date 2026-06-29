@@ -31,7 +31,8 @@ export default function FlowGauge() {
       const pct = Math.round(clamped * 100);
       num.textContent = `${pct}`;
       // Conic-gradient ring fill: rotate the gradient's stop with the %.
-      ring.style.background = `conic-gradient(var(--vibe-terracotta) ${pct * 3.6}deg, var(--vibe-earth) / 0.08 0deg)`;
+      // Use rgba() for the track (not var() with opacity — that syntax is invalid).
+      ring.style.background = `conic-gradient(#7331FF ${pct * 3.6}deg, rgba(7,8,10,0.10) 0deg)`;
     };
 
     const onScroll = () => {

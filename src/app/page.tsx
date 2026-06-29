@@ -15,6 +15,7 @@ import CursorGlow from '@/components/vibe/CursorGlow';
 import ScrollProgress from '@/components/vibe/ScrollProgress';
 import BackToTop from '@/components/vibe/BackToTop';
 import LiveDemo from '@/components/vibe/LiveDemo';
+import VibeCheatsheet from '@/components/vibe/VibeCheatsheet';
 
 export default function Home() {
   useVibeScroll();
@@ -43,6 +44,7 @@ export default function Home() {
         <LiveDemo />
         <Stats />
         <Features />
+        <VibeCheatsheet />
         <Testimonials />
         <FAQ />
         <CTA />

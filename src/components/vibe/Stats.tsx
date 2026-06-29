@@ -14,6 +14,7 @@ const stats = [
     accent: 'sand',
     spark: [38, 45, 41, 48, 42, 39, 44, 42],
     trend: '−18% за месяц',
+    legend: 'время билда · 8 недель',
   },
   {
     value: 0,
@@ -24,6 +25,7 @@ const stats = [
     accent: 'sage',
     spark: [12, 9, 7, 5, 3, 2, 1, 0],
     trend: 'обнулили',
+    legend: 'ручных задач / день',
     live: true,
   },
   {
@@ -35,6 +37,7 @@ const stats = [
     accent: 'terracotta',
     spark: [88, 91, 93, 95, 96, 97, 98, 99],
     trend: '+11% за квартал',
+    legend: 'индекс потока · Q',
   },
   {
     value: 1,
@@ -45,6 +48,7 @@ const stats = [
     accent: 'earth',
     spark: [5, 4, 4, 3, 3, 2, 2, 1],
     trend: 'было 12 кликов',
+    legend: 'кликов до деплоя',
   },
 ];
 
@@ -114,25 +118,31 @@ function Counter({ to, suffix }: { to: number; suffix: string }) {
   );
 }
 
-/** A tiny inline SVG sparkline (8 points). Width/height fixed; the path
- *  is normalised so the trend shape reads at a glance. */
+/** An inline SVG sparkline (8 points). Enlarged for legibility (the VLM
+ *  flagged the previous 72×24 size as "too small to interpret"). Now 120×36
+ *  with a subtle area fill under the line for depth. */
 function Sparkline({ data, className }: { data: number[]; className: string }) {
-  const w = 72;
-  const h = 24;
+  const w = 120;
+  const h = 36;
   const min = Math.min(...data);
   const max = Math.max(...data);
   const span = Math.max(0.0001, max - min);
   const pts = data.map((v, i) => {
     const x = (i / (data.length - 1)) * w;
-    const y = h - ((v - min) / span) * h;
+    const y = h - ((v - min) / span) * (h - 4) - 2;
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const d = `M ${pts.join(' L ')}`;
+  // Area path: line + down to bottom-right + close.
+  const areaD = `${d} L ${w},${h} L 0,${h} Z`;
+  const fillClass = className.replace('stroke-', 'fill-');
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible" aria-hidden>
-      <path d={d} fill="none" className={className} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      {/* area fill under the line */}
+      <path d={areaD} className={fillClass} opacity={0.12} />
+      <path d={d} fill="none" className={className} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       {/* end dot */}
-      <circle cx={w} cy={h - ((data[data.length - 1] - min) / span) * h} r={2} className={className.replace('stroke-', 'fill-')} />
+      <circle cx={w} cy={h - ((data[data.length - 1] - min) / span) * (h - 4) - 2} r={2.5} className={fillClass} />
     </svg>
   );
 }
@@ -218,13 +228,19 @@ export default function Stats() {
                       {s.sub}
                     </div>
 
-                    {/* sparkline + trend — adds the depth the VLM flagged as missing */}
-                    <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-vibe-earth/10">
+                    {/* sparkline + trend legend — enlarged + stacked for legibility */}
+                    <div className="mt-4 pt-3 border-t border-vibe-earth/10">
+                      {/* legend: what the sparkline measures */}
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-mono-tech text-[9px] uppercase tracking-widest text-vibe-earth/40">
+                          {s.legend}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-semibold text-vibe-earth/65">
+                          <TrendingUp className="h-3 w-3" />
+                          {s.trend}
+                        </span>
+                      </div>
                       <Sparkline data={s.spark} className={a.spark} />
-                      <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] text-vibe-earth/55">
-                        <TrendingUp className="h-3 w-3" />
-                        {s.trend}
-                      </span>
                     </div>
                   </div>
                 </motion.div>

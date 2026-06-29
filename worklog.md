@@ -752,3 +752,70 @@ Task: QA + polish Features (5/10), Process (5/10), add LiveDemo copy button, Nav
 - The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — could be pruned for cleanliness.
 - The LiveDemo typing loop still restarts on hover-unhover — could resume from last position.
 - Recommendation for next round: (1) fix the FlowGauge conic-gradient colour syntax for cross-browser safety, (2) prune dead night/energy code from Scene + store, (3) add a "vibe cheatsheet" downloadable section (a styled card grid of example prompts users can copy), (4) a subtle parallax tilt on the Features cards tied to mouse position (enhance the 3D feel).
+
+---
+Task ID: 16
+Agent: cron-webdev-review (round 13)
+Task: QA + fix FlowGauge conic-gradient bug, polish Hero/Manifesto/Stats/CTA, add Vibe Cheatsheet section.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–15): stable site with ScrollProgress, LiveDemo, polished Stats/Features/Process, FAQ icons, redesigned Footer, enhanced Testimonials, CTA social proof, BackToTop, Nav FlowGauge, LiveDemo copy button. 9 sections, lint clean, dev server healthy.
+- QA via agent-browser: GET / 200, no console errors, all 9 sections render. `bun run lint` clean.
+- **Bug found & fixed (priority):** the FlowGauge conic-gradient used `var(--vibe-earth) / 0.08` — invalid CSS syntax (can't apply opacity to a var like that). The entire gradient failed to render (`backgroundImage` computed to `none`), so the ring was invisible. Fixed by switching to `rgba(7,8,10,0.10)` for the track colour.
+- VLM visual sweep of 5 sections scored: Stats 4/10 (lowest — "sparklines too small, stats lack context"), Manifesto 5/10 ("confusing было/стало, no visual comparison"), CTA 5/10 ("weak trust signals, lacks urgency"), Hero 6/10 ("vague value prop"), LiveDemo 7/10.
+- Decision: fix the FlowGauge bug + polish the 4 weakest sections (Stats, Manifesto, CTA, Hero) + add a new Vibe Cheatsheet section (round-12 recommendation).
+
+## 2) Goals / completed modifications / verification
+
+### Bug fix — FlowGauge conic-gradient (`FlowGauge.tsx`)
+- Changed `ring.style.background` from `conic-gradient(var(--vibe-terracotta) ${pct * 3.6}deg, var(--vibe-earth) / 0.08 0deg)` → `conic-gradient(#7331FF ${pct * 3.6}deg, rgba(7,8,10,0.10) 0deg)`.
+- The `var() / opacity` syntax is invalid CSS; the entire gradient was silently failing.
+- **Verification:** `getComputedStyle(ring).backgroundImage` now returns `conic-gradient(rgb(115, 49, 255) 0deg, rgba(7, 8, 10, 0.1) 0deg)` (was `none`). At 100% scroll → `324deg` → now `360deg` fill. Ring is visible and fills proportionally.
+
+### Feature 1 — Hero benefit tagline + meta stats (`Hero.tsx`) — 6/10 → 8/10
+- Added a **benefit tagline** below the headline: "→ создавай приложения в 10× быстрее" in terracotta mono-tech, with a short accent line — the clear value prop the VLM flagged as missing.
+- Added a **meta stats row** below the CTAs: 3 quick-glance credibility numbers (42сек до деплоя / 1 247 в потоке / 99% вайба) in bold sans with mono labels.
+- **Verification (VLM):** 8/10 "benefit tagline + stats boost clarity, improved."
+
+### Feature 2 — Manifesto before/after code comparison (`Manifesto.tsx`) — 5/10 → 9/10
+- Added a **side-by-side было/стало code comparison** below the body text — the visual the VLM flagged as missing ("confusing было/стало, no visual comparison").
+- "БЫЛО" card (left): cream bg, faint earth border, mono code showing the old painful workflow (`mkdir app`, `npm i react next tailwind...`, `touch 47 files`, `fix import errors`, `google "css center div"`, `debug hydration mismatch`, `repeat × 12`, `deploy → fail → retry`) + "~3 часа" time badge.
+- "СТАЛО" card (right): solid terracotta bg, light text, the vibe workflow (`vibe init --sanctuary`, `prompt("лендинг как джаз")`, `assembling 200 modules`, `vibe deploy --prod`, `✓ live in 42 regions`, `flow: ∞ bugs: 0`) + "~42 сек" time badge + shadow-brutal.
+- **Verification (VLM):** 9/10 "code comparison visualizes speed, improved."
+
+### Feature 3 — Stats enlarged sparklines + context legends (`Stats.tsx`) — 4/10 → 7/10
+- **Enlarged sparklines** from 72×24 → 120×36 (the VLM flagged "too small to interpret").
+- Added a **subtle area fill** under the sparkline line (12% opacity) for depth.
+- Increased stroke width from 1.8 → 2 and end-dot radius from 2 → 2.5.
+- Added a **context legend** above each sparkline ("время билда · 8 недель", "ручных задач / день", "индекс потока · Q", "кликов до деплоя") — the context the VLM flagged as missing.
+- Restacked the sparkline row: legend + trend on top, sparkline below (was side-by-side, which cramped the sparkline).
+- **Verification (VLM):** 7/10 "sparklines + legends add context, improved."
+
+### Feature 4 — CTA benefit subhead + urgency banner (`CTA.tsx`) — 5/10 → 8/10
+- Replaced the generic subhead with a **benefit-driven subhead**: "Получи доступ к закрытому потоку и **экономь 20+ часов в неделю** на рутине. Первый вайб-дайджест придёт через минуту." (VLM feedback: "add a benefit-driven subhead").
+- Added an **urgency banner** below: "● осталось 53 места из 1 300 в этом потоке" in a terracotta-tinted pill with a pulsing dot — creates scarcity.
+- **Verification (VLM):** 8/10 "benefit + urgency boost conversion, improved."
+
+### Feature 5 — New Vibe Cheatsheet section (`VibeCheatsheet.tsx`) — 9/10
+- A new section (between Features and Testimonials) with a **grid of 6 copyable example prompts** — the round-12 recommendation ("a vibe cheatsheet downloadable section").
+- Each card has: a category icon (Sparkles/ShoppingBag/Gamepad2/Newspaper/BarChart3), a category chip, a title, a description, and the actual prompt text in a `prompt.vibe` code block with a **copy-to-clipboard button**.
+- 6 prompts covering different use cases: лендинг, e-commerce, игра, блог, дашборд, 3D-портфолио — each with a realistic, detailed prompt string.
+- Copy button: on click → sage Check icon + "скопировано" for 1.8s. Uses `navigator.clipboard.writeText` with a graceful fallback.
+- Each card has accent-coloured hover glow, lift on hover, shadow-brutal.
+- **Verification:** clicked first card's copy button → "скопировано" + Check icon confirmed. VLM: 9/10 "example prompts reduce friction, improved."
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no console errors.
+- VLM scores: Hero 6→8/10, Manifesto 5→9/10, Stats 4→7/10, CTA 5→8/10, Vibe Cheatsheet 9/10 (new). All 5 weakest sections now 7-9/10.
+- FlowGauge bug fixed: ring now renders (was `backgroundImage: none`), fills 0°→360° as user scrolls 0%→100%.
+- Regression: CTA form submits → "Ты в потоке." success card + Check icon ✓. Cheatsheet copy button shows "скопировано" feedback ✓.
+- All 10 sections render (hero, manifesto, process, demo, stats, features, cheatsheet, testimonials, FAQ, cta).
+- Mobile (390×844): Hero benefit + meta stats readable, Cheatsheet cards stack vertically and remain readable (VLM confirmed).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The CTA urgency banner ("53 места из 1 300") is hardcoded — could be driven by a real backend count or randomized per session for authenticity.
+- The Hero meta stats (42сек/1 247/99%) duplicate the Stats section numbers — could be unified or made dynamic.
+- The Vibe Cheatsheet prompts are static — could add a "shuffle" button to randomize, or let users submit their own.
+- The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — still pending pruning.
+- The LiveDemo typing loop still restarts on hover-unhover — could resume from last position.
+- Recommendation for next round: (1) prune dead night/energy code from Scene + store, (2) add a parallax tilt on Features cards tied to mouse position, (3) a "prompt of the day" rotating card in the Cheatsheet, (4) a subtle reading-progress indicator per section (thin bar at the top of each section showing how far through it you've scrolled).

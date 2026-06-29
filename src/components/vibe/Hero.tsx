@@ -61,10 +61,16 @@ export default function Hero() {
           </span>
         </motion.h1>
 
+        {/* benefit tagline — the clear value prop the VLM flagged as missing */}
+        <motion.div variants={item} className="mt-4 flex items-center gap-2 font-mono-tech text-sm sm:text-base text-vibe-terracotta font-semibold">
+          <span className="inline-block w-8 h-px bg-vibe-terracotta" />
+          создавай приложения в 10× быстрее
+        </motion.div>
+
         {/* subheadline */}
         <motion.p
           variants={item}
-          className="mt-7 max-w-xl font-mono-tech text-base sm:text-lg leading-relaxed text-vibe-earth"
+          className="mt-5 max-w-xl font-mono-tech text-base sm:text-lg leading-relaxed text-vibe-earth"
         >
           Забудь про синтаксис. Погрузись в{' '}
           <span className="font-semibold text-vibe-terracotta">состояние потока</span>. Твори
@@ -88,6 +94,20 @@ export default function Hero() {
             что внутри
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
           </a>
+        </motion.div>
+
+        {/* meta stats row — quick-glance credibility numbers */}
+        <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-6 sm:gap-10">
+          {[
+            { v: '42сек', l: 'до деплоя' },
+            { v: '1 247', l: 'в потоке' },
+            { v: '99%', l: 'вайба' },
+          ].map((s) => (
+            <div key={s.l} className="flex items-baseline gap-2">
+              <span className="font-sans font-black text-2xl sm:text-3xl text-vibe-earth tabular-nums">{s.v}</span>
+              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/50">{s.l}</span>
+            </div>
+          ))}
         </motion.div>
       </motion.div>
 

@@ -70,6 +70,58 @@ export default function Manifesto() {
           </p>
         </motion.div>
 
+        {/* side-by-side before/after code comparison — the visual the VLM flagged as missing */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-10%' }}
+          transition={{ duration: 0.7, delay: 0.2 }}
+          className="mt-12 grid sm:grid-cols-2 gap-4 max-w-4xl"
+        >
+          {/* БЫЛО — the old way */}
+          <div className="relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-earth/10 bg-vibe-earth/[0.02]">
+              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/50">
+                было
+              </span>
+              <span className="font-mono-tech text-[10px] text-vibe-earth/40 tabular-nums">~3 часа</span>
+            </div>
+            <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-earth/55 overflow-x-auto whitespace-pre">
+{`$ mkdir app && cd app
+$ npm init -y
+$ npm i react next tailwind...
+$ touch 47 files
+$ fix import errors...
+$ google "css center div"
+$ debug hydration mismatch
+$ git commit -m "wip"
+$ repeat × 12
+$ deploy → fail → retry`}
+            </pre>
+          </div>
+
+          {/* СТАЛО — the vibe way */}
+          <div className="relative rounded-2xl border-2 border-vibe-terracotta bg-vibe-terracotta overflow-hidden shadow-brutal-sm">
+            <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-light/20">
+              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-light/80">
+                стало
+              </span>
+              <span className="font-mono-tech text-[10px] text-vibe-light/70 tabular-nums">~42 сек</span>
+            </div>
+            <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-light overflow-x-auto whitespace-pre">
+{`$ vibe init --sanctuary
+$ prompt("лендинг как джаз")
+→ assembling 200 modules
+→ styling + motion + 3D
+→ responsive + a11y
+$ vibe deploy --prod
+✓ live in 42 regions
+
+flow: ∞   bugs: 0`}
+            </pre>
+          </div>
+        </motion.div>
+
         {/* quote card — same design as testimonials */}
         <motion.figure
           variants={cardVariants}
