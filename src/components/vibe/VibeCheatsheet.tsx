@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Sparkles, ShoppingBag, Gamepad2, Newspaper, BarChart3 } from 'lucide-react';
+import { Copy, Check, Sparkles, ShoppingBag, Gamepad2, Newspaper, BarChart3, Clock } from 'lucide-react';
 
 /* ============================================================
    VibeCheatsheet — a grid of copyable example prompts that
@@ -20,6 +20,8 @@ type Prompt = {
   desc: string;
   prompt: string;
   accent: 'terracotta' | 'sage' | 'sand' | 'earth';
+  complexity: 1 | 2 | 3; // ●○○ / ●●○ / ●●●
+  time: string; // estimated build time
 };
 
 const prompts: Prompt[] = [
@@ -30,14 +32,18 @@ const prompts: Prompt[] = [
     desc: 'Тёплый, как джаз ночью — с 3D и анимациями.',
     prompt: 'prompt("лендинг для музыкального стартапа, тёплый как джаз ночью, 3D частицы, amber палитра, плавные переходы")',
     accent: 'terracotta',
+    complexity: 2,
+    time: '~40 сек',
   },
   {
     category: 'e-commerce',
     icon: ShoppingBag,
     title: 'Магазин мерча',
-    desc: 'Минималистичный шоп сCart и оплатой в один клик.',
+    desc: 'Минималистичный шоп с корзиной и оплатой в один клик.',
     prompt: 'prompt("минималистичный мерч-шоп, монохром + один акцент, корзина в сайдбаре, stripe checkout, 3 товара в ряд")',
     accent: 'sage',
+    complexity: 3,
+    time: '~2 мин',
   },
   {
     category: 'игра',
@@ -46,6 +52,8 @@ const prompts: Prompt[] = [
     desc: 'Roguelike в браузере за один промпт.',
     prompt: 'prompt("браузерная roguelike игра, canvas, пиксель-арт, procedural генерация подземелий, инвентарь, бой пошаговый")',
     accent: 'sand',
+    complexity: 3,
+    time: '~3 мин',
   },
   {
     category: 'блог',
@@ -54,6 +62,8 @@ const prompts: Prompt[] = [
     desc: 'Кастомные компоненты прямо в markdown.',
     prompt: 'prompt("блог на MDX с подсветкой кода, оглавлением, reading-time, RSS, тёмной темой и кастомными Callout компонентами")',
     accent: 'earth',
+    complexity: 1,
+    time: '~30 сек',
   },
   {
     category: 'дашборд',
@@ -62,6 +72,8 @@ const prompts: Prompt[] = [
     desc: 'Live-графики, фильтры, экспорт в CSV.',
     prompt: 'prompt("analytics dashboard, realtime графики (recharts), фильтры по дате/источнику, export CSV, 4 KPI карточки сверху")',
     accent: 'terracotta',
+    complexity: 2,
+    time: '~90 сек',
   },
   {
     category: 'портфолио',
@@ -70,15 +82,20 @@ const prompts: Prompt[] = [
     desc: 'Интерактивная сцена с эффектом параллакса.',
     prompt: 'prompt("3D портфолио, three.js, scroll-driven камера, частицы реагируют на мышь, секции: works / about / contact")',
     accent: 'sage',
+    complexity: 2,
+    time: '~60 сек',
   },
 ];
 
-const accentMap: Record<Prompt['accent'], { bg: string; text: string; border: string; chip: string }> = {
-  terracotta: { bg: 'bg-vibe-terracotta/10', text: 'text-vibe-terracotta', border: 'hover:border-vibe-terracotta/50', chip: 'bg-vibe-terracotta/10 text-vibe-terracotta' },
-  sage: { bg: 'bg-vibe-sage/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sage/50', chip: 'bg-vibe-sage/15 text-vibe-terracotta' },
-  sand: { bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sand/50', chip: 'bg-vibe-sand/15 text-vibe-terracotta' },
-  earth: { bg: 'bg-vibe-earth/8', text: 'text-vibe-earth', border: 'hover:border-vibe-earth/50', chip: 'bg-vibe-earth/8 text-vibe-earth/70' },
+const accentMap: Record<Prompt['accent'], { bg: string; text: string; border: string; chip: string; bar: string }> = {
+  terracotta: { bg: 'bg-vibe-terracotta/10', text: 'text-vibe-terracotta', border: 'hover:border-vibe-terracotta/50', chip: 'bg-vibe-terracotta/10 text-vibe-terracotta', bar: 'bg-vibe-terracotta' },
+  sage: { bg: 'bg-vibe-sage/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sage/50', chip: 'bg-vibe-sage/15 text-vibe-terracotta', bar: 'bg-vibe-sage' },
+  sand: { bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sand/50', chip: 'bg-vibe-sand/15 text-vibe-terracotta', bar: 'bg-vibe-sand' },
+  earth: { bg: 'bg-vibe-earth/8', text: 'text-vibe-earth', border: 'hover:border-vibe-earth/50', chip: 'bg-vibe-earth/8 text-vibe-earth/70', bar: 'bg-vibe-earth' },
 };
+
+const complexityLabel = ['●○○', '●●○', '●●●'];
+const complexityText = ['легко', 'средне', 'сложно'];
 
 export default function VibeCheatsheet() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -131,8 +148,11 @@ export default function VibeCheatsheet() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-10%' }}
                 transition={{ duration: 0.5, delay: i * 0.08 }}
-                className={`group relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-5 transition-all duration-300 hover:-translate-y-1 ${a.border} hover:shadow-brutal-sm flex flex-col`}
+                className={`group relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-5 transition-all duration-300 hover:-translate-y-1 ${a.border} hover:shadow-brutal-sm flex flex-col overflow-hidden`}
               >
+                {/* colored accent bar on the left edge — visual hierarchy per type */}
+                <span className={`absolute left-0 top-0 bottom-0 w-1 ${a.bar}`} />
+
                 {/* icon + category chip */}
                 <div className="flex items-center justify-between mb-4">
                   <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${a.bg} ${a.text} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
@@ -147,6 +167,19 @@ export default function VibeCheatsheet() {
                 <p className="mt-1.5 font-mono-tech text-xs leading-relaxed text-vibe-earth/65 flex-1">
                   {p.desc}
                 </p>
+
+                {/* complexity + time meta row — quick-glance scannability */}
+                <div className="mt-3 flex items-center gap-3 font-mono-tech text-[10px]">
+                  <span className="inline-flex items-center gap-1.5 text-vibe-earth/60">
+                    <span className="text-vibe-terracotta tracking-tighter">{complexityLabel[p.complexity - 1]}</span>
+                    <span className="uppercase tracking-widest text-vibe-earth/45">{complexityText[p.complexity - 1]}</span>
+                  </span>
+                  <span className="text-vibe-earth/20">·</span>
+                  <span className="inline-flex items-center gap-1 text-vibe-earth/55 tabular-nums">
+                    <Clock className="h-3 w-3" />
+                    {p.time}
+                  </span>
+                </div>
 
                 {/* prompt code block with copy button */}
                 <div className="mt-4 rounded-xl border border-vibe-earth/10 bg-vibe-earth/[0.04] overflow-hidden">

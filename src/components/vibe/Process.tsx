@@ -9,6 +9,7 @@ const steps = [
     icon: Brain,
     title: 'Думаешь',
     desc: 'Формулируешь идею словами. Без ТЗ, без диаграмм — просто мысль.',
+    example: '«хочу лендинг как тёплый джаз»',
     code: 'idea.formulate()',
     accent: 'sand',
   },
@@ -17,6 +18,7 @@ const steps = [
     icon: Wand2,
     title: 'Вайбуешь',
     desc: 'Описываешь вайб промптом. AI считывает контекст с полуслова.',
+    example: 'prompt("amber glow, slow tempo")',
     code: 'prompt("feels like calm jazz")',
     accent: 'sage',
   },
@@ -25,6 +27,7 @@ const steps = [
     icon: Cpu,
     title: 'Собирается',
     desc: 'Код рождается сам. Компоненты, стили, логика — синхронно.',
+    example: '→ 200 модулей за 4 секунды',
     code: 'build → 200 modules',
     accent: 'terracotta',
   },
@@ -33,6 +36,7 @@ const steps = [
     icon: Rocket,
     title: 'Улетает',
     desc: 'Деплой в один клик. Продукт живёт. Ты — в потоке.',
+    example: '✓ live в 42 регионах',
     code: 'deploy --prod ✓',
     accent: 'earth',
   },
@@ -145,6 +149,11 @@ export default function Process() {
                         <h3 className="font-sans font-bold text-xl text-vibe-earth">{s.title}</h3>
                         <p className="mt-2 font-mono-tech text-xs leading-relaxed text-vibe-earth/70">
                           {s.desc}
+                        </p>
+
+                        {/* relatable example — the concrete cue the VLM flagged as missing */}
+                        <p className="mt-2 font-sans text-xs italic text-vibe-terracotta/80">
+                          напр. {s.example}
                         </p>
 
                         {/* code chip with accent left-border */}

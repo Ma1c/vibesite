@@ -27,12 +27,6 @@ export type VibeState = {
   /** Whether the user has scrolled past the very top (for nav style). */
   scrolled: boolean;
   /**
-   * Energy / intensity of the 3D scene (0 → 1), driven by the floating
-   * "vibe frequency" control. Amplifies noise, rotation speed, particle
-   * size pulse. Read every frame; not a React value.
-   */
-  energy: number;
-  /**
    * Scroll-progress anchor points (0 → 1) for the 4 morph shapes, derived
    * from the actual centres of the hero / manifesto / features / cta
    * sections. Shape i is fully reached at shapeAnchors[i]. The 3D scene
@@ -40,22 +34,6 @@ export type VibeState = {
    * intended shape. Recomputed on scroll/resize.
    */
   shapeAnchors: [number, number, number, number];
-  /**
-   * Whether the dark "night sanctuary" theme is active. The 3D scene reads
-   * this to lift/brighten particle colours for extra glow on dark surfaces.
-   * Mirrors the `.vibe-night` class on <html>.
-   */
-  isNight: boolean;
-  /**
-   * Count of Vibe Library prompt interactions (chip clicks / 1-4 keys) this
-   * session. Feeds the "vibe score" composite metric.
-   */
-  promptInteractions: number;
-  /**
-   * Count of times the user shared their vibe score / achievement. Feeds the
-   * "vibe ambassador" achievement. Persisted to localStorage (lifetime).
-   */
-  shareCount: number;
 };
 
 /** Even fallback anchors (used before layout is measured / if sections missing). */
@@ -69,11 +47,7 @@ export const vibeState: VibeState = {
   hoveredFeature: -1,
   section: 0,
   scrolled: false,
-  energy: 0.5,
   shapeAnchors: DEFAULT_ANCHORS,
-  isNight: false,
-  promptInteractions: 0,
-  shareCount: 0,
 };
 
 /* ---------- imperative setters (called from event handlers) ---------- */
@@ -158,15 +132,6 @@ export function useVibeScrolled(): boolean {
     subscribeVibe,
     () => vibeState.scrolled,
     () => false,
-  );
-}
-
-/** React hook returning the current vibe energy (0 → 1). */
-export function useVibeEnergy(): number {
-  return useSyncExternalStore(
-    subscribeVibe,
-    () => vibeState.energy,
-    () => 0.5,
   );
 }
 

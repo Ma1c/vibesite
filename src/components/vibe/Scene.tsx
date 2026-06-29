@@ -252,10 +252,10 @@ function VibeParticles() {
     // (positions keep the slow organic morph; colours snap in ~0.3s).
     const colorDamp = 1 - Math.pow(0.02, Math.min(delta, 0.05));
 
-    // vibe energy (0..1) — amplifies noise, rotation speed, size pulse
-    const energy = vibeState.energy;
-    const energyAmp = 0.5 + energy * 1.5; // 0.5x → 2.0x
-    const energyNoise = 0.4 + energy * 1.6; // noise amplitude multiplier
+    // vibe energy — fixed at a balanced mid-level (the interactive frequency
+    // control was removed; this constant keeps the organic noise feel).
+    const energyAmp = 1.25; // 0.5 + 0.5 * 1.5
+    const energyNoise = 1.2; // 0.4 + 0.5 * 1.6
 
     const posAttr = geometry.attributes.position as THREE.BufferAttribute;
     const colAttr = geometry.attributes.aColor as THREE.BufferAttribute;

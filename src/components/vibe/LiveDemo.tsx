@@ -53,10 +53,10 @@ const SCRIPT: Line[] = [
 ];
 
 const PHASES = [
-  { label: 'Думаешь', icon: '🧠', accent: 'sand' },
-  { label: 'Вайбуешь', icon: '✨', accent: 'sage' },
-  { label: 'Собирается', icon: '⚙', accent: 'terracotta' },
-  { label: 'Улетает', icon: '🚀', accent: 'earth' },
+  { label: 'Думаешь', sub: 'идея → слова', icon: '🧠', accent: 'sand' },
+  { label: 'Вайбуешь', sub: 'слова → промпт', icon: '✨', accent: 'sage' },
+  { label: 'Собирается', sub: 'промпт → код', icon: '⚙', accent: 'terracotta' },
+  { label: 'Улетает', sub: 'код → прод', icon: '🚀', accent: 'earth' },
 ] as const;
 
 const accentRing: Record<string, string> = {
@@ -356,6 +356,10 @@ export default function LiveDemo() {
                       </div>
                       <div className={`font-sans font-bold text-sm ${active ? 'text-vibe-earth' : 'text-vibe-earth/70'}`}>
                         {p.label}
+                      </div>
+                      {/* subtitle — the clear flow label the VLM flagged as missing */}
+                      <div className={`font-mono-tech text-[10px] ${active ? 'text-vibe-terracotta' : 'text-vibe-earth/40'}`}>
+                        {p.sub}
                       </div>
                     </div>
                   </div>

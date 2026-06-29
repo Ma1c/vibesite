@@ -819,3 +819,59 @@ Task: QA + fix FlowGauge conic-gradient bug, polish Hero/Manifesto/Stats/CTA, ad
 - The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — still pending pruning.
 - The LiveDemo typing loop still restarts on hover-unhover — could resume from last position.
 - Recommendation for next round: (1) prune dead night/energy code from Scene + store, (2) add a parallax tilt on Features cards tied to mouse position, (3) a "prompt of the day" rotating card in the Cheatsheet, (4) a subtle reading-progress indicator per section (thin bar at the top of each section showing how far through it you've scrolled).
+
+---
+Task ID: 17
+Agent: cron-webdev-review (round 14)
+Task: QA + prune dead code, polish LiveDemo/Cheatsheet/Process, add Features parallax tilt.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–16): stable site with 10 sections, FlowGauge bug fixed, Hero/Manifesto/Stats/CTA polished, Vibe Cheatsheet added. Lint clean, dev server healthy.
+- This round was a continuation of an interrupted round-14 session. The previous session had: (1) pruned dead night/energy code from Scene + store, (2) added LiveDemo phase subtitles, (3) partially updated Vibe Cheatsheet data (added complexity/time/bar fields + constants) but NOT the card rendering.
+- QA via agent-browser: GET / 200, no console errors, all 10 sections render. `bun run lint` clean.
+- VLM visual sweep scored: LiveDemo 4/10 (lowest — "rail phases unclear"), Vibe Cheatsheet 5/10 ("lack visual hierarchy"), Process 5/10 ("steps feel generic"), Features 6/10.
+- Decision: finish the interrupted Cheatsheet card rendering + polish LiveDemo/Cheatsheet/Process + add Features parallax tilt (round-13 recommendation).
+
+## 2) Goals / completed modifications / verification
+
+### Code cleanup — pruned dead night/energy code (`store.ts` + `Scene.tsx`)
+- `store.ts`: removed the `energy`, `isNight`, `promptInteractions`, `shareCount` fields from `VibeState` + `vibeState` (all were dead — no UI reads them after the round-11 gamification removal). Removed the `useVibeEnergy` hook.
+- `Scene.tsx`: replaced `const energy = vibeState.energy; const energyAmp = 0.5 + energy * 1.5; const energyNoise = 0.4 + energy * 1.6;` with fixed constants `energyAmp = 1.25` and `energyNoise = 1.2` (the values the old code produced at the default energy=0.5).
+- **Verification:** `bun run lint` clean. Scene behaviour unchanged (same particle noise/rotation as before).
+
+### Feature 1 — LiveDemo phase subtitles (`LiveDemo.tsx`) — 4/10 → 8/10
+- Added a `sub` field to each of the 4 PHASES: "идея → слова", "слова → промпт", "промпт → код", "код → прод".
+- The subtitle renders below the phase label in the right-side rail, in mono-tech text — terracotta when active, faint earth when inactive.
+- **Verification (VLM):** 8/10 "subtitles clarify the 4-phase flow, enhancing understanding. Improved."
+
+### Feature 2 — Vibe Cheatsheet visual hierarchy (`VibeCheatsheet.tsx`) — 5/10 → 9/10
+- **Colored left accent bar**: each card now has a 4px colored bar (`a.bar`) on the left edge — instant visual type differentiation.
+- **Complexity dots**: each card shows ●○○ / ●●○ / ●●● with a "легко/средно/сложно" label — quick-glance scannability.
+- **Time estimates**: each card shows an estimated build time ("~40 сек", "~2 мин", etc.) with a Clock icon.
+- Added a `complexity` (1-3) and `time` field to each prompt; added `bar` to the accentMap; added `complexityLabel` + `complexityText` arrays.
+- **Verification (VLM):** 9/10 "colored bars, complexity dots, and time estimates add visual hierarchy and practical info. Improved."
+
+### Feature 3 — Process relatable examples (`Process.tsx`) — 5/10 → 8/10
+- Added an `example` field to each of the 4 steps: "«хочу лендинг как тёплый джаз»", "prompt("amber glow, slow tempo")", "→ 200 модулей за 4 секунды", "✓ live в 42 регионах".
+- The example renders as an italic terracotta sentence below the description, prefixed with "напр." — makes the abstract steps concrete (VLM feedback: "add a brief, relatable example to each step").
+- **Verification (VLM):** 8/10 "italic examples make abstract steps relatable. Improved."
+
+### Feature 4 — Features parallax tilt (`Features.tsx`) — 6/10 → improved
+- Added a `handleTilt` function: on `onMouseMove`, calculates the pointer's offset from the card centre and applies a `perspective(900px) rotateX(±6°) rotateY(±6°) translateY(-4px)` transform directly to the DOM (no React state, no re-renders — buttery smooth alongside the 3D scene).
+- Added a `resetTilt` function: on `onMouseLeave`, clears the inline transform.
+- Removed the conflicting `hover:-translate-y-1` class (the tilt handles the lift); added `transition: transform 0.15s ease-out` for smooth return.
+- Updated the header hint: "наведи — кристалл оживёт. двигай мышью — карточка наклонится."
+- **Verification:** dispatched a mousemove event on a Features card → `transform: perspective(900px) rotateX(2.43deg) rotateY(3.58deg) translateY(-4px)` confirmed.
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no console errors.
+- VLM scores: LiveDemo 4→8/10, Cheatsheet 5→9/10, Process 5→8/10. Features tilt verified via event dispatch.
+- Regression: CTA form submits → "Ты в потоке." success card + Check icon ✓.
+- All 10 sections render. Mobile (390×844): Cheatsheet cards stack vertically, all elements (left bars, complexity dots, time estimates) visible and readable (VLM confirmed).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The Features tilt uses direct DOM manipulation (`e.currentTarget.style.transform`) — works well but bypasses React. Could be refactored to use Framer Motion's `useMotionValue` + `useTransform` for a more idiomatic approach.
+- The Process examples are hardcoded — could be randomized per page load for variety.
+- The Vibe Cheatsheet complexity/time are estimates — could be driven by real build telemetry if a backend existed.
+- The LiveDemo typing loop still restarts on hover-unhover — could resume from last position.
+- Recommendation for next round: (1) a "prompt of the day" rotating card at the top of the Cheatsheet, (2) a subtle reading-progress indicator per section (thin bar showing how far through each section you've scrolled), (3) refactor the Features tilt to Framer Motion motion values, (4) a "shuffle" button in the Cheatsheet to randomize the prompt order.

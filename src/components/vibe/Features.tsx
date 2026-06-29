@@ -4,6 +4,29 @@ import { motion } from 'framer-motion';
 import { setHoveredFeature } from './store';
 import { Sparkles, Palette, Rocket } from 'lucide-react';
 
+/**
+ * Mouse-driven 3D parallax tilt. Called on mousemove over a card — calculates
+ * the pointer's offset from the card centre and applies a rotateX/rotateY
+ * transform directly to the DOM (no React state, no re-renders). The tilt
+ * is subtle (±6°) so it feels organic, not gimmicky.
+ */
+function handleTilt(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const dx = (e.clientX - cx) / (rect.width / 2); // -1 → 1
+  const dy = (e.clientY - cy) / (rect.height / 2); // -1 → 1
+  const maxTilt = 6; // degrees
+  const ry = dx * maxTilt; // horizontal mouse → rotateY
+  const rx = -dy * maxTilt; // vertical mouse → rotateX (inverted)
+  el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+}
+
+function resetTilt(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.style.transform = '';
+}
+
 const features = [
   {
     n: '01',
@@ -87,7 +110,9 @@ export default function Features() {
             </h2>
           </div>
           <p className="font-mono-tech text-xs sm:text-sm text-vibe-earth/70 max-w-xs leading-relaxed">
-            наведи на карточку — кристалл за ней оживёт.
+            наведи — кристалл оживёт.
+            <br />
+            двигай мышью — карточка наклонится.
           </p>
         </motion.div>
 
@@ -103,9 +128,10 @@ export default function Features() {
                 viewport={{ once: true, margin: '-10%' }}
                 transition={{ duration: 0.6, delay: i * 0.1 }}
                 onMouseEnter={() => setHoveredFeature(i)}
-                onMouseLeave={() => setHoveredFeature(-1)}
-                style={{ transformStyle: 'preserve-3d' }}
-                className="group relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-vibe-terracotta/50 hover:shadow-brutal-sm cursor-default"
+                onMouseLeave={(e) => { setHoveredFeature(-1); resetTilt(e); }}
+                onMouseMove={handleTilt}
+                style={{ transformStyle: 'preserve-3d', transition: 'transform 0.15s ease-out' }}
+                className="group relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-6 hover:border-vibe-terracotta/50 hover:shadow-brutal-sm cursor-default"
               >
                 {/* icon + index row */}
                 <div className="flex items-center justify-between mb-3">
