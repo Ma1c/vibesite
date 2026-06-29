@@ -1,6 +1,7 @@
 'use client';
 
 import { useVibeScrolled } from './store';
+import FlowGauge from './FlowGauge';
 
 export default function Nav() {
   const scrolled = useVibeScrolled();
@@ -34,6 +35,11 @@ export default function Nav() {
             vibe<span className="text-vibe-terracotta">{'//'}</span>coding
           </span>
         </button>
+
+        {/* Center: flow % gauge (desktop only) */}
+        <div className="hidden md:block">
+          <FlowGauge />
+        </div>
 
         {/* Right CTA */}
         <button

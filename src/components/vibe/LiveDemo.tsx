@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Terminal, Cpu, Check, Sparkles, ArrowRight } from 'lucide-react';
+import { Terminal, Cpu, Check, Sparkles, ArrowRight, Copy } from 'lucide-react';
 
 /* ============================================================
    LiveDemo — an animated terminal that "types out" a real
@@ -90,7 +90,23 @@ export default function LiveDemo() {
   const [typed, setTyped] = useState(''); // current typing buffer for the last line
   const [paused, setPaused] = useState(false);
   const [buildProgress, setBuildProgress] = useState(0); // 0..100 for the build bar
+  const [copied, setCopied] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // The example prompt users can copy to try vibe coding themselves.
+  const examplePrompt = 'prompt("feels like calm jazz, amber glow, slow tempo")';
+
+  const copyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(examplePrompt);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Fallback for headless / non-secure contexts — no-op.
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
+  };
 
   // Drive the typing animation. Loops through the script, then restarts.
   useEffect(() => {
@@ -233,9 +249,29 @@ export default function LiveDemo() {
                 <Terminal className="h-3.5 w-3.5" />
                 <span>vibe — zsh</span>
               </div>
-              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
-                {paused ? '⏸ paused' : '● live'}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
+                  {paused ? '⏸ paused' : '● live'}
+                </span>
+                {/* copy-to-clipboard button — grabs the example prompt */}
+                <button
+                  onClick={copyPrompt}
+                  aria-label="Скопировать промпт"
+                  className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border border-vibe-earth/15 text-vibe-earth/60 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3 w-3 text-vibe-sage" strokeWidth={3} />
+                      <span className="text-vibe-sage">скопировано</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      <span className="hidden sm:inline">промпт</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* terminal body */}

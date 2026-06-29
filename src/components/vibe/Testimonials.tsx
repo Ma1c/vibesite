@@ -18,8 +18,15 @@ const testimonials = [
 ];
 
 /* The featured testimonial — a larger, static, high-impact quote that anchors
-   the section. Shown above the marquee, changes when a filter is selected. */
-const featured = testimonials[2];
+   the section. Shown above the marquee, rotates to the highest-rated quote
+   from the currently active filter category. */
+const featuredByCategory: Record<string, typeof testimonials[number]> = {
+  all: testimonials[2],            // "Это не IDE. Это музыкальный инструмент для кода."
+  frontend: testimonials[0],       // "Я перестал гуглить синтаксис..."
+  backend: testimonials[6],        // "API, авторизация, база — всё поднялось с одного промпта."
+  creative: testimonials[5],       // "Собрал 3D-портфолио за 2 часа..."
+  founder: testimonials[1],        // "Деплой за клик. Вайб за секунду. Баги — никогда."
+};
 
 const categories = [
   { id: 'all', label: 'все' },
@@ -42,6 +49,9 @@ export default function Testimonials() {
     if (filter === 'all') return testimonials;
     return testimonials.filter((t) => t.category === filter);
   }, [filter]);
+
+  // Featured testimonial rotates to the best quote from the active filter.
+  const featured = featuredByCategory[filter] ?? testimonials[2];
 
   // Two marquee rows from the filtered set.
   const row1 = [...filtered, ...filtered];

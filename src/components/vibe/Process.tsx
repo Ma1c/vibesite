@@ -125,26 +125,33 @@ export default function Process() {
 
                   {/* card — testimonial-style */}
                   <div className="md:pt-24">
-                    <div className="group/card relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-vibe-terracotta/50 hover:shadow-brutal-sm">
-                      {/* icon + number */}
-                      <div className="flex items-center justify-between mb-4">
-                        <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${a.bg} ${a.text} transition-transform duration-300 group-hover/card:scale-110 group-hover/card:rotate-3`}>
-                          <Icon className="h-5 w-5" strokeWidth={1.6} />
-                        </span>
-                        <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
-                          {s.n}
-                        </span>
-                      </div>
+                    <div className="group/card relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-vibe-terracotta/50 hover:shadow-brutal-sm overflow-hidden">
+                      {/* accent glow on hover */}
+                      <div className={`pointer-events-none absolute -inset-px opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 bg-gradient-to-br ${a.glow} to-transparent rounded-2xl`} />
 
-                      <h3 className="font-sans font-bold text-xl text-vibe-earth">{s.title}</h3>
-                      <p className="mt-2 font-mono-tech text-xs leading-relaxed text-vibe-earth/70">
-                        {s.desc}
-                      </p>
+                      <div className="relative">
+                        {/* large prominent icon + number — the visual cue VLM flagged as missing */}
+                        <div className="flex items-center justify-between mb-5">
+                          <span className={`relative inline-flex h-14 w-14 items-center justify-center rounded-2xl ${a.bg} ${a.text} transition-all duration-300 group-hover/card:scale-110 group-hover/card:-rotate-3`}>
+                            <Icon className="h-7 w-7" strokeWidth={1.8} />
+                            {/* pulse ring on hover */}
+                            <span className={`absolute inset-0 rounded-2xl ${a.border} opacity-0 group-hover/card:opacity-30 group-hover/card:animate-vibe-pulse`} />
+                          </span>
+                          <span className="font-sans font-black text-3xl text-vibe-earth/10 group-hover/card:text-vibe-terracotta/20 transition-colors tabular-nums">
+                            {s.n}
+                          </span>
+                        </div>
 
-                      {/* code chip */}
-                      <div className="mt-4 rounded-lg bg-vibe-earth/[0.04] border border-vibe-earth/10 px-3 py-2 font-mono-tech text-[11px] text-vibe-earth/80 overflow-x-auto">
-                        <span className="text-vibe-terracotta select-none">$ </span>
-                        {s.code}
+                        <h3 className="font-sans font-bold text-xl text-vibe-earth">{s.title}</h3>
+                        <p className="mt-2 font-mono-tech text-xs leading-relaxed text-vibe-earth/70">
+                          {s.desc}
+                        </p>
+
+                        {/* code chip with accent left-border */}
+                        <div className={`mt-4 rounded-lg bg-vibe-earth/[0.04] border border-vibe-earth/10 border-l-2 border-l-vibe-terracotta/60 px-3 py-2 font-mono-tech text-[11px] text-vibe-earth/80 overflow-x-auto`}>
+                          <span className="text-vibe-terracotta select-none">$ </span>
+                          {s.code}
+                        </div>
                       </div>
                     </div>
                   </div>

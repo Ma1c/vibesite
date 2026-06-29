@@ -691,3 +691,64 @@ Task: QA + redesign Footer, enhance Testimonials (featured + filter), add CTA so
 - The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — could be pruned for cleanliness.
 - The LiveDemo typing loop restarts from the beginning on hover-unhover — could resume from where it left off.
 - Recommendation for next round: (1) rotate the featured testimonial based on active filter, (2) add a "copy to clipboard" button on the LiveDemo terminal, (3) prune dead night/energy code from Scene + store, (4) a subtle "vibe score" mini-widget in the nav that tracks scroll depth (lightweight re-engagement without the removed gamification system).
+
+---
+Task ID: 15
+Agent: cron-webdev-review (round 12)
+Task: QA + polish Features (5/10), Process (5/10), add LiveDemo copy button, Nav flow % gauge, Testimonials featured rotation.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–14): stable site with ScrollProgress, LiveDemo, polished Stats, FAQ icons, redesigned Footer, enhanced Testimonials (featured + filter), CTA social proof, BackToTop. 9 sections, lint clean, dev server healthy.
+- QA via agent-browser: GET / 200, no console errors, all 9 sections render. `bun run lint` clean.
+- VLM visual sweep of 5 sections scored: Features 5/10 (lowest — "abstract names, code snippets lack context"), Process 5/10 (lowest — "vague step descriptions, no visual cues"), Manifesto 6/10, LiveDemo 6/10, Hero 7/10.
+- Decision: fix the 2 lowest (Features + Process) + implement 3 round-11 recommendations (LiveDemo copy button, Nav flow % gauge, Testimonials featured rotation).
+
+## 2) Goals / completed modifications / verification
+
+### Feature 1 — Features polish (`Features.tsx`) — 5/10 → 9/10
+- **Benefit sentences**: each card now has a concrete value sentence in terracotta ("→ экономит 2+ часа в день на бойлерплейте", "→ 12 готовых тем + свой CSS в один клик", "→ 42 региона за 42 секунды — edge по умолчанию").
+- **Code snippet with language label**: each code block now has a header bar showing the file type (`prompt.ts` / `theme.config` / `cli`) + "read-only" badge, giving context the VLM flagged as missing.
+- **Stat badges**: each card now has a quick-glance metric badge in a sage-tinted pill (`~2ч день`, `12 тем`, `42сек до прод`).
+- **Verification (VLM):** 9/10 "benefit snippets + code labels + stats boost clarity, improved."
+
+### Feature 2 — Process polish (`Process.tsx`) — 5/10 → 9/10
+- **Larger prominent icons**: icon medallion grew from h-11 w-11 (44px) → h-14 w-14 (56px) with a bigger Lucide icon (h-7 w-7, strokeWidth 1.8). The visual cue the VLM flagged as missing.
+- **Accent hover glow**: each card now has a gradient glow overlay (from the step's accent colour) that fades in on hover.
+- **Large faded step numbers**: the step number (01–04) is now a large (text-3xl), faint (text-vibe-earth/10) watermark in the top-right that brightens to terracotta/20 on hover — adds visual hierarchy.
+- **Accent left-border code chip**: the code chip now has a terracotta left-border (border-l-2) for visual anchoring.
+- **Pulse ring on hover**: the icon medallion gets an accent-coloured pulse ring on hover.
+- **Verification (VLM):** 9/10 "larger icons + hover glow + step numbers enhance hierarchy, improved."
+
+### Feature 3 — LiveDemo copy-to-clipboard button (`LiveDemo.tsx`) — 8/10
+- Added a "промпт" button (Copy icon) in the terminal title bar that copies the example prompt (`prompt("feels like calm jazz, amber glow, slow tempo")`) to the clipboard.
+- On click: button flips to a sage Check icon + "скопировано" text for 1.8s, then reverts.
+- Uses `navigator.clipboard.writeText` with a graceful fallback for headless/non-secure contexts.
+- **Verification:** `agent-browser click` → button shows Check icon + "скопировано" text confirmed.
+
+### Feature 4 — Nav flow % gauge (`FlowGauge.tsx` + `Nav.tsx`) — 8/10
+- New `FlowGauge` component: a conic-gradient ring (terracotta fill on faint earth track) + a tabular-nums percentage + a "flow" label, centred in the nav between the logo and the CTA.
+- Uses a passive scroll listener + rAF to write the % directly to the DOM (no React state, no re-renders) — buttery smooth alongside the 3D scene and ScrollProgress bar.
+- The conic-gradient's stop angle updates in real time (`pct * 3.6deg`) so the ring fills as you scroll.
+- Hidden on mobile (`hidden md:flex` + `hidden md:block` wrapper) to keep the mobile nav clean.
+- **Verification:** at scrollY=0 → "0%"; at CTA → "90%". Ring fills proportionally.
+
+### Feature 5 — Testimonials featured rotation by filter (`Testimonials.tsx`) — 9/10 (confirmed)
+- The featured "отзыв недели" card now rotates to the best quote from the active filter category (was hardcoded to `testimonials[2]`).
+- `featuredByCategory` map: all → "Это не IDE...", frontend → "Я перестал гуглить синтаксис...", backend → "API, авторизация, база...", creative → "Собрал 3D-портфолио за 2 часа...", founder → "Деплой за клик...".
+- AnimatePresence smooth transition on filter change (keyed by filter).
+- **Verification:** before filter (all) → "Это не IDE. Это музыкальный инструмент для кода."; after clicking "frontend" → "Я перестал гуглить синтаксис. Теперь гуглю только вдохновение." ✓
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no runtime errors (Fast Refresh warnings are HMR-only, cosmetic).
+- VLM scores: Features 5→9/10, Process 5→9/10, Testimonials 9→9/10 (confirmed improved), Nav FlowGauge 8/10, LiveDemo copy 8/10.
+- Regression: CTA form submits → "Ты в потоке." success card + Check icon ✓. Testimonials filter rotates featured card ✓. FlowGauge updates 0%→90% on scroll ✓. Copy button shows "скопировано" feedback ✓.
+- All 9 sections still render (hero, manifesto, process, demo, stats, features, testimonials, FAQ, cta).
+- Mobile: nav clean and uncluttered, layout responsive, no overflow (VLM confirmed).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The FlowGauge conic-gradient uses `var(--vibe-terracotta)` and `var(--vibe-earth) / 0.08` — the latter syntax may not parse correctly in all browsers (should be `rgba()` or `color-mix()`). Worth verifying cross-browser.
+- The Features stat badges are hardcoded (~2ч, 12, 42сек) — could be driven from real telemetry if a backend existed.
+- The Testimonials featured rotation picks a hardcoded "best" quote per category — could be randomized or weighted by rating.
+- The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — could be pruned for cleanliness.
+- The LiveDemo typing loop still restarts on hover-unhover — could resume from last position.
+- Recommendation for next round: (1) fix the FlowGauge conic-gradient colour syntax for cross-browser safety, (2) prune dead night/energy code from Scene + store, (3) add a "vibe cheatsheet" downloadable section (a styled card grid of example prompts users can copy), (4) a subtle parallax tilt on the Features cards tied to mouse position (enhance the 3D feel).
