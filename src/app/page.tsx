@@ -12,6 +12,9 @@ import FAQ from '@/components/vibe/FAQ';
 import CTA from '@/components/vibe/CTA';
 import Footer from '@/components/vibe/Footer';
 import CursorGlow from '@/components/vibe/CursorGlow';
+import ScrollProgress from '@/components/vibe/ScrollProgress';
+import BackToTop from '@/components/vibe/BackToTop';
+import LiveDemo from '@/components/vibe/LiveDemo';
 
 export default function Home() {
   useVibeScroll();
@@ -29,12 +32,15 @@ export default function Home() {
       />
 
       <Nav />
+      <ScrollProgress />
       <CursorGlow />
+      <BackToTop />
 
       <main className="relative z-10 flex-1">
         <Hero />
         <Manifesto />
         <Process />
+        <LiveDemo />
         <Stats />
         <Features />
         <Testimonials />

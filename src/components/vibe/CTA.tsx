@@ -1,14 +1,53 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Zap, Mail, Sparkles, Check } from 'lucide-react';
+import { ShieldCheck, Zap, Mail, Sparkles, Check, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function CTA() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [count, setCount] = useState(0);
+  const countRef = useRef<HTMLSpanElement>(null);
   const { toast } = useToast();
+
+  // Animate the "1 247 developers" counter when the section enters view.
+  useEffect(() => {
+    const el = countRef.current;
+    if (!el) return;
+    const target = 1247;
+    let raf = 0;
+    const run = () => {
+      const start = performance.now();
+      const dur = 1800;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setN(Math.round(eased * target));
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const setN = (n: number) => setCount(n);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            run();
+            io.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,6 +60,7 @@ export default function CTA() {
       return;
     }
     setSubmitted(true);
+    setCount((c) => c + 1);
     toast({
       title: 'Добро пожаловать в поток ✦',
       description: `Мы пишем на ${email}. Скоро придёт первый вайб-дайджест.`,
@@ -79,11 +119,42 @@ export default function CTA() {
           где рутина уже мертва.
         </p>
 
+        {/* social proof — avatar stack + live counter (VLM feedback: "weak trust signals") */}
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <div className="flex -space-x-2">
+            {[
+              'bg-vibe-terracotta',
+              'bg-vibe-sage',
+              'bg-vibe-sand',
+              'bg-vibe-earth',
+              'bg-vibe-terracotta/70',
+            ].map((c, i) => (
+              <span
+                key={i}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-full ${c} ring-2 ring-vibe-light font-mono-tech text-[11px] font-bold text-vibe-light`}
+              >
+                {['Л', 'М', 'А', 'Н', 'С'][i]}
+              </span>
+            ))}
+          </div>
+          <div className="text-left">
+            <div className="flex items-center gap-1.5 font-mono-tech text-sm font-bold text-vibe-earth">
+              <Users className="h-3.5 w-3.5 text-vibe-terracotta" />
+              <span ref={countRef} className="tabular-nums">
+                {count.toLocaleString('ru-RU')}
+              </span>
+            </div>
+            <div className="font-mono-tech text-[11px] text-vibe-earth/55">
+              уже в потоке
+            </div>
+          </div>
+        </div>
+
         {/* form — contained in a unified card */}
         {!submitted ? (
           <form
             onSubmit={onSubmit}
-            className="mt-10 mx-auto max-w-xl rounded-3xl border-2 border-vibe-earth/15 bg-vibe-light/70 backdrop-blur-md p-2.5 shadow-brutal-sm"
+            className="mt-8 mx-auto max-w-xl rounded-3xl border-2 border-vibe-earth/15 bg-vibe-light/70 backdrop-blur-md p-2.5 shadow-brutal-sm"
           >
             <div className="flex flex-col sm:flex-row items-stretch gap-2">
               <div className="relative flex-1 group">
@@ -111,7 +182,7 @@ export default function CTA() {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mt-10 mx-auto max-w-xl rounded-3xl border-2 border-vibe-sage bg-vibe-sage/15 p-8"
+            className="mt-8 mx-auto max-w-xl rounded-3xl border-2 border-vibe-sage bg-vibe-sage/15 p-8"
           >
             <div className="mx-auto h-12 w-12 rounded-full bg-vibe-sage flex items-center justify-center text-vibe-light">
               <Check className="h-6 w-6" strokeWidth={2.5} />

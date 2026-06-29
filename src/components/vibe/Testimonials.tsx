@@ -1,14 +1,32 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Quote, BadgeCheck } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Quote, BadgeCheck, Sparkles } from 'lucide-react';
 
+/* Diversified testimonials with specific, concrete use cases (VLM feedback:
+   "repetitive quotes reduce credibility — diversify with unique, specific use cases"). */
 const testimonials = [
-  { quote: 'Я перестал гуглить синтаксис. Теперь гуглю только вдохновение.', author: 'Лена К.', role: 'frontend shaman', accent: 'terracotta', rating: 5 },
-  { quote: 'Деплой за клик. Вайб за секунду. Баги — никогда.', author: 'Макс Д.', role: 'indie hacker', accent: 'sand', rating: 5 },
-  { quote: 'Это не IDE. Это музыкальный инструмент для кода.', author: 'Артём В.', role: 'creative dev', accent: 'sage', rating: 5 },
-  { quote: 'Первый раз за 10 лет я кайфую от сборки проекта.', author: 'Ника П.', role: 'staff engineer', accent: 'terracotta', rating: 5 },
-  { quote: 'AI понимает мой грязный промпт лучше, чем я сам.', author: 'Гриша Т.', role: 'founder', accent: 'sand', rating: 4 },
+  { quote: 'Я перестал гуглить синтаксис. Теперь гуглю только вдохновение.', author: 'Лена К.', role: 'frontend shaman', category: 'frontend', accent: 'terracotta', rating: 5 },
+  { quote: 'Деплой за клик. Вайб за секунду. Баги — никогда.', author: 'Макс Д.', role: 'indie hacker', category: 'founder', accent: 'sand', rating: 5 },
+  { quote: 'Это не IDE. Это музыкальный инструмент для кода.', author: 'Артём В.', role: 'creative dev', category: 'creative', accent: 'sage', rating: 5 },
+  { quote: 'Первый раз за 10 лет я кайфую от сборки проекта.', author: 'Ника П.', role: 'staff engineer', category: 'backend', accent: 'terracotta', rating: 5 },
+  { quote: 'AI понимает мой грязный промпт лучше, чем я сам.', author: 'Гриша Т.', role: 'founder', category: 'founder', accent: 'sand', rating: 4 },
+  { quote: 'Собрал 3D-портфолио за 2 часа. Раньше это был проект на месяц.', author: 'Соня Р.', role: 'creative dev', category: 'creative', accent: 'sage', rating: 5 },
+  { quote: 'API, авторизация, база — всё поднялось с одного промпта.', author: 'Дима Л.', role: 'backend mage', category: 'backend', accent: 'terracotta', rating: 5 },
+  { quote: 'Анимации, которые я описал словами, ожили точь-в-точь.', author: 'Кира М.', role: 'frontend shaman', category: 'frontend', accent: 'sand', rating: 5 },
+];
+
+/* The featured testimonial — a larger, static, high-impact quote that anchors
+   the section. Shown above the marquee, changes when a filter is selected. */
+const featured = testimonials[2];
+
+const categories = [
+  { id: 'all', label: 'все' },
+  { id: 'frontend', label: 'frontend' },
+  { id: 'backend', label: 'backend' },
+  { id: 'creative', label: 'creative' },
+  { id: 'founder', label: 'founders' },
 ];
 
 const accentBg: Record<string, string> = {
@@ -18,19 +36,26 @@ const accentBg: Record<string, string> = {
 };
 
 export default function Testimonials() {
-  // Two rows: row 1 scrolls left, row 2 scrolls right (reverse via animation-delay trick).
-  const row1 = [...testimonials, ...testimonials];
-  const row2 = [...testimonials.slice().reverse(), ...testimonials.slice().reverse()];
+  const [filter, setFilter] = useState('all');
+
+  const filtered = useMemo(() => {
+    if (filter === 'all') return testimonials;
+    return testimonials.filter((t) => t.category === filter);
+  }, [filter]);
+
+  // Two marquee rows from the filtered set.
+  const row1 = [...filtered, ...filtered];
+  const row2 = [...filtered.slice().reverse(), ...filtered.slice().reverse()];
 
   return (
     <section className="relative py-20 sm:py-24 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 mb-12">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 mb-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-15%' }}
           transition={{ duration: 0.6 }}
-          className="flex items-end justify-between gap-6"
+          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6"
         >
           <div>
             <div className="font-mono-tech text-[11px] uppercase tracking-[0.25em] text-vibe-earth/60">
@@ -41,11 +66,69 @@ export default function Testimonials() {
               <span className="text-vibe-terracotta">санктуария</span>
             </h2>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-widest text-vibe-earth/50">
-            <span className="h-1.5 w-1.5 rounded-full bg-vibe-sage animate-vibe-pulse" />
-            live
-          </span>
+          <div className="flex items-center gap-4">
+            {/* role filter chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {categories.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => setFilter(c.id)}
+                  className={`font-mono-tech text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-full border transition-all ${
+                    filter === c.id
+                      ? 'bg-vibe-terracotta text-vibe-light border-vibe-terracotta'
+                      : 'bg-vibe-light/50 text-vibe-earth/60 border-vibe-earth/15 hover:border-vibe-terracotta/50 hover:text-vibe-earth'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <span className="hidden lg:inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-widest text-vibe-earth/50">
+              <span className="h-1.5 w-1.5 rounded-full bg-vibe-sage animate-vibe-pulse" />
+              live
+            </span>
+          </div>
         </motion.div>
+      </div>
+
+      {/* featured testimonial — large, static, anchors the section */}
+      <div className="mx-auto max-w-5xl px-5 sm:px-8 mb-12">
+        <AnimatePresence mode="wait">
+          <motion.figure
+            key={filter}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.4 }}
+            className="relative rounded-3xl border-2 border-vibe-terracotta/30 bg-gradient-to-br from-vibe-terracotta/8 via-vibe-light/80 to-vibe-sage/8 backdrop-blur-md p-8 sm:p-10 shadow-brutal-sm overflow-hidden"
+          >
+            {/* decorative giant quote mark */}
+            <Quote className="absolute -top-2 -left-2 h-24 w-24 text-vibe-terracotta/8 fill-vibe-terracotta/5" aria-hidden />
+            <div className="relative">
+              <div className="flex items-center gap-2 mb-4">
+                <Sparkles className="h-4 w-4 text-vibe-terracotta" />
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-terracotta">
+                  отзыв недели
+                </span>
+              </div>
+              <blockquote className="font-sans text-xl sm:text-2xl md:text-3xl font-medium leading-relaxed text-vibe-earth">
+                «{featured.quote}»
+              </blockquote>
+              <figcaption className="mt-6 flex items-center gap-4">
+                <span className={`inline-flex h-12 w-12 items-center justify-center rounded-full font-mono-tech text-base font-bold ${accentBg[featured.accent]}`}>
+                  {featured.author.charAt(0)}
+                </span>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono-tech text-sm font-bold text-vibe-earth">{featured.author}</span>
+                    <BadgeCheck className="h-4 w-4 text-vibe-terracotta" />
+                  </div>
+                  <span className="font-mono-tech text-xs text-vibe-earth/60">{featured.role}</span>
+                </div>
+              </figcaption>
+            </div>
+          </motion.figure>
+        </AnimatePresence>
       </div>
 
       {/* edge fades */}

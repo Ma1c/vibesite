@@ -584,3 +584,110 @@ Stage Summary:
 - All 7 user-requested UI fixes applied and browser-verified. Lint clean, dev server healthy.
 - No breaking changes to the 3D Scene / store / scrolling system.
 - Next: 15-min recurring `webDevReview` cron job will be created to continue QA + incremental enhancement.
+
+---
+Task ID: 13
+Agent: cron-webdev-review (round 10)
+Task: QA + add ScrollProgress bar, new LiveDemo section, polish Stats, add FAQ icons.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–4, 11–12): stable site, 8 sections, lint clean, dev server healthy.
+- QA via agent-browser: GET / 200, no console errors, all sections render. `bun run lint` clean.
+- VLM critical review scored: Stats 4/10 (vague, no header), FAQ 6/10 (no icons), Hero 7/10 (scroll indicator isolated). The right-side section dots were removed in round 4, leaving no scroll-orientation feedback.
+- Decision: (1) add a top scroll-progress bar to restore orientation feedback, (2) build a new LiveDemo section showcasing the product, (3) polish Stats (lowest score), (4) add FAQ icons.
+
+## 2) Goals / completed modifications / verification
+
+### Feature 1 — Top scroll-progress bar (`ScrollProgress.tsx`)
+- New component: a 3px gradient bar fixed below the nav. Uses a passive scroll listener + rAF to write `transform: scaleX(p)` directly to the DOM (no React state, no re-renders) — buttery smooth alongside the 3D scene.
+- Includes a travelling glow dot that rides the leading edge of the fill.
+- Wired into `page.tsx` between `<Nav/>` and `<CursorGlow/>`.
+- **Verification:** `agent-browser eval` at scrollY=0 → `scaleX(0.007)`; at CTA → `scaleX(0.955)`. Glow moves 0.67% → 95.5%.
+
+### Feature 2 — LiveDemo section (`LiveDemo.tsx`) — new section between Process and Stats
+- An animated terminal that "types out" a real vibe coding session on a loop, mirroring the 4-takt flow: Думаешь → Вайбуешь → Собирается → Улетает.
+- 24-line script typed character-by-character (22-52ms/char jitter for realism). After the "compiling 200 modules..." line, a live build progress bar animates 0→100%.
+- A 4-phase rail on the right lights up in sync with the terminal (active = scaled + shadowed + "now" pulse; done = sage checkmark; locked = dimmed).
+- Pause-on-hover lets users read at their own pace. Auto-scrolls to keep the latest line visible. Restarts after 2.8s.
+- **Verification:** `agent-browser eval` after 23s → 15 visible lines, phase 3 "Собирается" active, 2 done phases. VLM: 9/10 "engaging terminal demo with phase rail, achieves goal (showcases workflow)."
+
+### Feature 3 — Stats section polish (`Stats.tsx`)
+- Added a section header ("Цифры из санктуария" + "телеметрия потока" eyebrow + "обновляется в реальном времени" with Activity icon).
+- Each stat cell now has an inline SVG **sparkline** (8-point trend) + a trend label ("−18% за месяц", "обнулили", etc.).
+- The "0 рутины" stat now has a **live pulse indicator** (animated dot + "live" label).
+- Added a bottom note bar ("усреднено за последние 30 дней по 1 247 сессиям в потоке").
+- Added `id="stats"` anchor.
+- **Verification (VLM):** 9/10 "polished stats with sparklines, builds credibility."
+
+### Feature 4 — FAQ per-question icons (`FAQ.tsx`)
+- Each FAQ item now has a contextual Lucide icon in a rounded medallion: GraduationCap (программирование), Layers (стек), Users (заменит ли), CreditCard (цена), RefreshCw (промпт не сработает), Briefcase (коммерция).
+- The medallion fills terracotta + scales on hover (group-hover/item).
+- The number badge moved above the question text; answer indent aligns with the icon.
+- **Verification (VLM):** 8/10 "FAQ with icons, achieves goal." Accordion expansion + icon confirmed via agent-browser click test.
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no console errors.
+- VLM scores: ScrollProgress 8/10, LiveDemo 9/10, Stats 9/10, FAQ 8/10.
+- Regression: CTA form still submits → "Ты в потоке." success card with Check icon ✓. FAQ accordion expands ✓.
+- All 9 sections render (hero, manifesto, process, demo, stats, features, testimonials, FAQ, cta).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The LiveDemo typing loop restarts from the beginning each time the effect re-runs (e.g. on hover-unhover) — acceptable but could resume from where it left off.
+- The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — could be pruned for cleanliness.
+- The ScrollProgress bar sits at `top-16` (below the 64px nav) — if the nav height changes, the bar position needs updating.
+- Recommendation for next round: (1) prune dead night/energy code from Scene + store, (2) add a "copy to clipboard" button on the LiveDemo terminal so users can grab the example prompt, (3) a testimonials filter (by role/accent) for interactivity, (4) a "back to top" floating button that appears after scrolling past the Hero.
+
+---
+Task ID: 14
+Agent: cron-webdev-review (round 11)
+Task: QA + redesign Footer, enhance Testimonials (featured + filter), add CTA social proof, add Back-to-top button.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–13): stable site with ScrollProgress bar, LiveDemo terminal, polished Stats, FAQ icons, 3D particle morph. 9 sections, lint clean, dev server healthy.
+- First recorded Task ID 13's work (ScrollProgress + LiveDemo + Stats polish + FAQ icons) which had been completed but not yet logged.
+- QA via agent-browser: GET / 200, no console errors, all 9 sections render, ScrollProgress present. `bun run lint` clean.
+- VLM visual sweep of 6 sections scored: Footer 3/10 (lowest — "disjointed from brand, generic links"), Testimonials 4/10 ("repetitive quotes, needs diversity"), Features 5/10, CTA 6/10 ("weak trust signals"), Manifesto 6/10, Hero 7/10.
+- Decision: fix the 3 weakest sections (Footer 3/10, Testimonials 4/10, CTA 6/10) + add a Back-to-top button (round-10 recommendation).
+
+## 2) Goals / completed modifications / verification
+
+### Feature 1 — Footer redesign (`Footer.tsx`) — 3/10 → 9/10
+- **Brand-aligned layout**: top row = brand tagline ("Рутина мертва. Да здравствует поток.") + newsletter mini-form; middle = 4 link columns with brand-aligned names (санктуарий / инструментарий / эхо потока / стек); bottom = social icons (GitHub/Twitter/Discord) + "сделано с любовью и тёплым кофе".
+- **Social proof**: avatar stack (4 initials) + "1 247 разработчиков уже в потоке" counter.
+- **Newsletter mini-form**: email input + ArrowRight submit button; on submit → sage "ты в списке" success state.
+- **Replaced generic nav links** with brand-aligned sections: "истории потока", "промпт-паки", "вайб-гайды", "чат сантуария" (instead of "blog", "docs", etc.).
+- **Verification (VLM):** 9/10 "comprehensive, brand-aligned layout, improved (adds depth/engagement)." Mobile: properly stacked, readable.
+
+### Feature 2 — Testimonials enhancement (`Testimonials.tsx`) — 4/10 → 9/10
+- **Featured testimonial**: a large, static "отзыв недели" quote card with decorative giant Quote mark, terracotta-tinted gradient bg, shadow-brutal — anchors the section above the marquee.
+- **Role filter chips**: 5 chips (все / frontend / backend / creative / founders) that filter the marquee cards in real time. Active chip = terracotta fill; inactive = outline.
+- **Diversified testimonials** (VLM feedback: "repetitive quotes reduce credibility"): expanded from 5 to 8 testimonials, each with a specific concrete use case ("Собрал 3D-портфолио за 2 часа", "API, авторизация, база — всё поднялось с одного промпта", etc.) + a `category` field for filtering.
+- **AnimatePresence** on the featured card for smooth filter transitions.
+- **Verification:** clicked "frontend" filter → 9 cards in marquee (2 frontend × 2 rows doubled + featured), active chip = "frontend". VLM: 9/10 "strong visual hierarchy with featured quote + role filters, improved (adds structure/interactivity)."
+
+### Feature 3 — CTA social proof (`CTA.tsx`) — 6/10 → 8/10
+- **Avatar stack**: 5 initials in coloured circles above the form.
+- **Live counter**: "1 247 уже в потоке" with an animated count-up (rAF + IntersectionObserver, eases to target in 1.8s) + Users icon.
+- **Counter increments on submit**: `setCount((c) => c + 1)` in onSubmit → verified counter goes 1 247 → 1 248 after form submission.
+- **Verification (VLM):** 8/10 "avatar stack + live counter boost social proof, improved (enhances trust/urgency)." Counter increment confirmed via agent-browser.
+
+### Feature 4 — Back-to-top floating button (`BackToTop.tsx`)
+- A 48px terracotta circular button fixed bottom-right, appears after scrolling past 90% of viewport height (past the Hero).
+- Framer Motion AnimatePresence for smooth enter/exit (scale + y-offset). ArrowUp icon lifts on hover. Subtle pulse ring.
+- Hidden on mobile (`hidden sm:flex`) to avoid overlapping the footer newsletter form.
+- **Verification:** at scrollY=0 → button not in DOM (AnimatePresence removes it). After scrolling past Hero → button visible at (1208, 505), 48×48px. Click → smooth scroll to top.
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no console errors.
+- VLM scores: Testimonials 4→9/10, CTA 6→8/10, Footer 3→9/10. All 3 weakest sections now 8-9/10.
+- Regression: CTA form submits → "Ты в потоке." success card + counter increments 1247→1248 ✓. Testimonials filter works (frontend → 9 cards) ✓. BackToTop visibility logic correct (hidden at top, visible past Hero) ✓.
+- Mobile (390×844): Hero + Footer both responsive, no overflow, properly stacked, readable. BackToTop hidden on mobile (sm:flex).
+- All 9 sections still render (hero, manifesto, process, demo, stats, features, testimonials, FAQ, cta).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The Testimonials featured card is hardcoded to `testimonials[2]` — could rotate based on the active filter (show the best quote from the filtered category).
+- The CTA counter starts at 1247 (hardcoded) — could be persisted to localStorage so the increment survives reloads, or fetched from a backend.
+- The Footer newsletter form duplicates the CTA form's purpose — could unify the email-capture logic or remove one.
+- The Scene still contains dead `isNight`/`energy` code paths (harmless, always day/0.5) — could be pruned for cleanliness.
+- The LiveDemo typing loop restarts from the beginning on hover-unhover — could resume from where it left off.
+- Recommendation for next round: (1) rotate the featured testimonial based on active filter, (2) add a "copy to clipboard" button on the LiveDemo terminal, (3) prune dead night/energy code from Scene + store, (4) a subtle "vibe score" mini-widget in the nav that tracks scroll depth (lightweight re-engagement without the removed gamification system).

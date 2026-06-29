@@ -1,7 +1,19 @@
 'use client';
 
+import { useState } from 'react';
+import { Mail, ArrowRight, Check, Github, Twitter, MessageCircle, Heart } from 'lucide-react';
+
 export default function Footer() {
   const year = new Date().getFullYear();
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    if (ok) setSubmitted(true);
+  };
+
   return (
     <footer className="relative z-10 mt-auto border-t border-vibe-earth/15 bg-vibe-light/80 backdrop-blur-md">
       {/* marquee */}
@@ -33,43 +45,131 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 py-10 grid gap-8 md:grid-cols-3 items-start">
-        {/* brand */}
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="relative inline-flex h-6 w-6 items-center justify-center">
-              <span className="absolute inset-0 rounded-full bg-vibe-terracotta" />
-              <span className="absolute inset-1.5 rounded-full bg-vibe-light" />
-              <span className="relative h-1 w-1 rounded-full bg-vibe-terracotta" />
-            </span>
-            <span className="font-mono-tech text-sm tracking-tight text-vibe-earth">
-              vibe<span className="text-vibe-terracotta">{'//'}</span>coding
-            </span>
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12">
+        {/* top: brand + newsletter */}
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-start mb-12">
+          {/* brand */}
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="relative inline-flex h-7 w-7 items-center justify-center">
+                <span className="absolute inset-0 rounded-full bg-vibe-terracotta" />
+                <span className="absolute inset-1.5 rounded-full bg-vibe-light" />
+                <span className="relative h-1.5 w-1.5 rounded-full bg-vibe-terracotta animate-vibe-pulse" />
+              </span>
+              <span className="font-mono-tech text-base tracking-tight text-vibe-earth">
+                vibe<span className="text-vibe-terracotta">{'//'}</span>coding
+              </span>
+            </div>
+            <p className="mt-4 font-sans text-base sm:text-lg leading-relaxed text-vibe-earth/75 max-w-md">
+              Цифровое убежище для тех, кто кодит чувствами.
+              <br />
+              <span className="text-vibe-terracotta font-semibold">Рутина мертва. Да здравствует поток.</span>
+            </p>
+            {/* social proof counter */}
+            <div className="mt-6 flex items-center gap-3">
+              {/* avatar stack */}
+              <div className="flex -space-x-2">
+                {[
+                  'bg-vibe-terracotta',
+                  'bg-vibe-sage',
+                  'bg-vibe-sand',
+                  'bg-vibe-earth',
+                ].map((c, i) => (
+                  <span
+                    key={i}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${c} ring-2 ring-vibe-light font-mono-tech text-[10px] font-bold text-vibe-light`}
+                  >
+                    {['Л', 'М', 'А', 'Н'][i]}
+                  </span>
+                ))}
+              </div>
+              <div className="font-mono-tech text-xs text-vibe-earth/60">
+                <span className="font-bold text-vibe-earth">1 247</span> разработчиков
+                <br />
+                уже в потоке
+              </div>
+            </div>
           </div>
-          <p className="mt-4 font-mono-tech text-xs leading-relaxed text-vibe-earth/55 max-w-xs">
-            Цифровое убежище для тех, кто кодит чувствами. Сделано с любовью,
-            React Three Fiber и тёплой чашкой кофе.
-          </p>
+
+          {/* newsletter mini-form */}
+          <div className="lg:justify-self-end lg:max-w-sm w-full">
+            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
+              вайб-дайджест
+            </div>
+            {!submitted ? (
+              <form onSubmit={onSubmit} className="relative">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-vibe-earth/40" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="твой email..."
+                  aria-label="Email для дайджеста"
+                  className="w-full rounded-full border-2 border-vibe-earth/15 bg-vibe-light pl-11 pr-14 py-3 font-mono-tech text-sm text-vibe-earth placeholder:text-vibe-earth/40 outline-none transition-all focus:border-vibe-terracotta/50"
+                />
+                <button
+                  type="submit"
+                  aria-label="Подписаться"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-vibe-terracotta text-vibe-light hover:bg-vibe-earth transition-colors"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </form>
+            ) : (
+              <div className="flex items-center gap-3 rounded-full border-2 border-vibe-sage bg-vibe-sage/15 px-5 py-3">
+                <Check className="h-4 w-4 text-vibe-sage" strokeWidth={3} />
+                <span className="font-mono-tech text-sm text-vibe-earth">ты в списке. первый вайб скоро.</span>
+              </div>
+            )}
+            <p className="mt-3 font-mono-tech text-[11px] text-vibe-earth/45">
+              1 письмо в неделю. без спама. отписка в 1 клик.
+            </p>
+          </div>
         </div>
 
-        {/* links */}
-        <div className="grid grid-cols-2 gap-6">
+        {/* divider */}
+        <div className="h-px bg-gradient-to-r from-transparent via-vibe-earth/15 to-transparent mb-10" />
+
+        {/* middle: link columns — brand-aligned names */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           <div>
-            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
-              навигация
+            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
+              санктуарий
             </div>
-            <ul className="mt-3 space-y-2 font-mono-tech text-xs text-vibe-earth/70">
+            <ul className="space-y-2.5 font-mono-tech text-xs text-vibe-earth/70">
               <li><a href="#hero" className="hover:text-vibe-terracotta transition-colors">поток</a></li>
               <li><a href="#manifesto" className="hover:text-vibe-terracotta transition-colors">манифест</a></li>
-              <li><a href="#features" className="hover:text-vibe-terracotta transition-colors">фичи</a></li>
+              <li><a href="#demo" className="hover:text-vibe-terracotta transition-colors">живой пример</a></li>
               <li><a href="#cta" className="hover:text-vibe-terracotta transition-colors">войти</a></li>
             </ul>
           </div>
           <div>
-            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
+            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
+              инструментарий
+            </div>
+            <ul className="space-y-2.5 font-mono-tech text-xs text-vibe-earth/70">
+              <li><a href="#features" className="hover:text-vibe-terracotta transition-colors">AI-напарник</a></li>
+              <li><a href="#features" className="hover:text-vibe-terracotta transition-colors">эстетика потока</a></li>
+              <li><a href="#features" className="hover:text-vibe-terracotta transition-colors">быстрый деплой</a></li>
+              <li><a href="#stats" className="hover:text-vibe-terracotta transition-colors">телеметрия</a></li>
+            </ul>
+          </div>
+          <div>
+            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
+              эхо потока
+            </div>
+            <ul className="space-y-2.5 font-mono-tech text-xs text-vibe-earth/70">
+              <li><a href="#" className="hover:text-vibe-terracotta transition-colors">истории потока</a></li>
+              <li><a href="#" className="hover:text-vibe-terracotta transition-colors">промпт-паки</a></li>
+              <li><a href="#" className="hover:text-vibe-terracotta transition-colors">вайб-гайды</a></li>
+              <li><a href="#" className="hover:text-vibe-terracotta transition-colors">чат сантуария</a></li>
+            </ul>
+          </div>
+          <div>
+            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
               стек
             </div>
-            <ul className="mt-3 space-y-2 font-mono-tech text-xs text-vibe-earth/70">
+            <ul className="space-y-2.5 font-mono-tech text-xs text-vibe-earth/70">
               <li>Next.js 16</li>
               <li>React Three Fiber</li>
               <li>Tailwind CSS 4</li>
@@ -78,31 +178,37 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* palette */}
-        <div>
-          <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
-            палитра
+        {/* bottom bar */}
+        <div className="mt-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-6 border-t border-vibe-earth/10">
+          <div className="flex items-center gap-4">
+            <p className="font-mono-tech text-[11px] text-vibe-earth/45">
+              © {year} vibe{'//'}coding — все вайбы защищены.
+            </p>
+            {/* social icons */}
+            <div className="flex items-center gap-2">
+              {[
+                { icon: Github, label: 'GitHub' },
+                { icon: Twitter, label: 'Twitter' },
+                { icon: MessageCircle, label: 'Discord' },
+              ].map((s) => {
+                const Icon = s.icon;
+                return (
+                  <a
+                    key={s.label}
+                    href="#"
+                    aria-label={s.label}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-vibe-earth/15 text-vibe-earth/50 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </a>
+                );
+              })}
+            </div>
           </div>
-          <div className="mt-3 flex items-center gap-2">
-            {[
-              ['#FFFFFF', 'white'],
-              ['#07080A', 'black'],
-              ['#7331FF', 'purple'],
-              ['#FFC01E', 'yellow'],
-            ].map(([c, name]) => (
-              <div key={c} className="group relative" title={`${name} · ${c}`}>
-                <span
-                  className="block h-9 w-9 rounded-full border border-vibe-earth/15"
-                  style={{ backgroundColor: c }}
-                />
-                <span className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 font-mono-tech text-[9px] uppercase tracking-wider text-vibe-earth/0 group-hover:text-vibe-earth/70 transition-colors">
-                  {name}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-8 font-mono-tech text-[10px] text-vibe-earth/40">
-            © {year} vibe//coding — все вайбы защищены.
+          <p className="flex items-center gap-1.5 font-mono-tech text-[11px] text-vibe-earth/45">
+            сделано с
+            <Heart className="h-3 w-3 text-vibe-terracotta fill-vibe-terracotta" />
+            и тёплым кофе
           </p>
         </div>
       </div>
