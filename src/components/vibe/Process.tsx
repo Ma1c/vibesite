@@ -42,11 +42,11 @@ const steps = [
   },
 ];
 
-const accentMap: Record<string, { dot: string; bg: string; text: string; border: string; glow: string; bar: string; numText: string; codeBorder: string }> = {
-  sand: { dot: 'bg-vibe-sand', bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'bg-vibe-sand', glow: 'from-vibe-sand/20', bar: 'bg-vibe-sand', numText: 'text-vibe-sand', codeBorder: 'border-l-vibe-sand/70' },
-  sage: { dot: 'bg-vibe-sage', bg: 'bg-vibe-sage/20', text: 'text-vibe-terracotta', border: 'bg-vibe-sage', glow: 'from-vibe-sage/20', bar: 'bg-vibe-sage', numText: 'text-vibe-sage', codeBorder: 'border-l-vibe-sage/70' },
-  terracotta: { dot: 'bg-vibe-terracotta', bg: 'bg-vibe-terracotta/15', text: 'text-vibe-terracotta', border: 'bg-vibe-terracotta', glow: 'from-vibe-terracotta/20', bar: 'bg-vibe-terracotta', numText: 'text-vibe-terracotta', codeBorder: 'border-l-vibe-terracotta/70' },
-  earth: { dot: 'bg-vibe-earth', bg: 'bg-vibe-earth/10', text: 'text-vibe-earth', border: 'bg-vibe-earth', glow: 'from-vibe-earth/15', bar: 'bg-vibe-earth', numText: 'text-vibe-earth/40', codeBorder: 'border-l-vibe-earth/50' },
+const accentMap: Record<string, { dot: string; bg: string; text: string; border: string; glow: string; bar: string; numBase: string; numHover: string; codeBorder: string }> = {
+  sand: { dot: 'bg-vibe-sand', bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'bg-vibe-sand', glow: 'from-vibe-sand/20', bar: 'bg-vibe-sand', numBase: 'text-vibe-sand/20', numHover: 'group-hover/card:text-vibe-sand/40', codeBorder: 'border-l-vibe-sand/70' },
+  sage: { dot: 'bg-vibe-sage', bg: 'bg-vibe-sage/20', text: 'text-vibe-terracotta', border: 'bg-vibe-sage', glow: 'from-vibe-sage/20', bar: 'bg-vibe-sage', numBase: 'text-vibe-sage/20', numHover: 'group-hover/card:text-vibe-sage/40', codeBorder: 'border-l-vibe-sage/70' },
+  terracotta: { dot: 'bg-vibe-terracotta', bg: 'bg-vibe-terracotta/15', text: 'text-vibe-terracotta', border: 'bg-vibe-terracotta', glow: 'from-vibe-terracotta/20', bar: 'bg-vibe-terracotta', numBase: 'text-vibe-terracotta/20', numHover: 'group-hover/card:text-vibe-terracotta/40', codeBorder: 'border-l-vibe-terracotta/70' },
+  earth: { dot: 'bg-vibe-earth', bg: 'bg-vibe-earth/10', text: 'text-vibe-earth', border: 'bg-vibe-earth', glow: 'from-vibe-earth/15', bar: 'bg-vibe-earth', numBase: 'text-vibe-earth/20', numHover: 'group-hover/card:text-vibe-earth/40', codeBorder: 'border-l-vibe-earth/50' },
 };
 
 export default function Process() {
@@ -143,7 +143,7 @@ export default function Process() {
                             {/* pulse ring on hover */}
                             <span className={`absolute inset-0 rounded-2xl ${a.border} opacity-0 group-hover/card:opacity-30 group-hover/card:animate-vibe-pulse`} />
                           </span>
-                          <span className={`font-sans font-black text-3xl ${a.numText}/20 group-hover/card:${a.numText}/40 transition-colors tabular-nums`}>
+                          <span className={`font-sans font-black text-3xl ${a.numBase} ${a.numHover} transition-colors tabular-nums`}>
                             {s.n}
                           </span>
                         </div>

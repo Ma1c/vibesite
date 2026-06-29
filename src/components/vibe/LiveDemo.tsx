@@ -18,7 +18,7 @@ import { Terminal, Cpu, Check, Sparkles, ArrowRight, Copy } from 'lucide-react';
 
 type Line = {
   text: string;
-  type: 'prompt' | 'output' | 'success' | 'comment' | 'error';
+  type: 'prompt' | 'output' | 'success' | 'comment' | 'error' | 'generated';
   typed?: boolean; // true → type char-by-char; false → appear instantly
 };
 
@@ -39,6 +39,11 @@ const SCRIPT: Line[] = [
   { text: '# 03 — Собирается', type: 'comment' },
   { text: '$ vibe build', type: 'prompt', typed: true },
   { text: 'compiling 200 modules...', type: 'output' },
+  { text: '  → generated: components/Hero.tsx', type: 'generated' },
+  { text: '  → generated: components/Manifesto.tsx', type: 'generated' },
+  { text: '  → generated: components/Process.tsx', type: 'generated' },
+  { text: '  → generated: components/CTA.tsx', type: 'generated' },
+  { text: '  → generated: styles/globals.css', type: 'generated' },
   { text: '✓ Hero + Manifesto + Process + CTA assembled', type: 'success' },
   { text: '✓ 3D particle morph bound to scroll', type: 'success' },
   { text: '✓ responsive / a11y / lighthouse 100', type: 'success' },
@@ -72,6 +77,7 @@ const lineStyles: Record<Line['type'], string> = {
   success: 'text-vibe-sage',
   comment: 'text-vibe-terracotta/80 italic',
   error: 'text-red-500',
+  generated: 'text-vibe-terracotta/70',
 };
 
 /** Compute which of the 4 phases the given visible-line index falls into. */

@@ -87,52 +87,54 @@ export default function Manifesto() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4 relative">
-            {/* БЫЛО — the old way */}
-            <div className="relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-earth/10 bg-vibe-earth/[0.02]">
-                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/50">
+            {/* БЫЛО — the old way (red-tinted = painful) */}
+            <div className="relative rounded-2xl border-2 border-red-500/20 bg-vibe-light overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-red-500/15 bg-red-500/[0.03]">
+                <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-widest text-red-500/70">
+                  <span className="text-red-500">✗</span>
                   было
                 </span>
-                <span className="font-mono-tech text-[10px] text-vibe-earth/40 tabular-nums">~3 часа</span>
+                <span className="font-mono-tech text-[10px] text-red-500/50 tabular-nums">~3 часа</span>
               </div>
-              <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-earth/55 overflow-x-auto whitespace-pre">
-{`$ mkdir app && cd app
-$ npm init -y
-$ npm i react next tailwind...
-$ touch 47 files
-$ fix import errors...
-$ google "css center div"
-$ debug hydration mismatch
-$ git commit -m "wip"
-$ repeat × 12
-$ deploy → fail → retry`}
+              <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-red-900/45 overflow-x-auto whitespace-pre">
+{`✗ mkdir app && cd app
+✗ npm init -y
+✗ npm i react next tailwind...
+✗ touch 47 files
+✗ fix import errors...
+✗ google "css center div"
+✗ debug hydration mismatch
+✗ git commit -m "wip"
+✗ repeat × 12
+✗ deploy → fail → retry`}
               </pre>
-              <div className="px-4 py-2 border-t border-vibe-earth/10 bg-vibe-earth/[0.02] font-mono-tech text-[10px] text-vibe-earth/45">
+              <div className="px-4 py-2 border-t border-red-500/15 bg-red-500/[0.03] font-mono-tech text-[10px] text-red-500/55">
                 47 файлов руками · 12 итераций отладки
               </div>
             </div>
 
-            {/* СТАЛО — the vibe way */}
+            {/* СТАЛО — the vibe way (green-tinted = flow) */}
             <div className="relative rounded-2xl border-2 border-vibe-terracotta bg-vibe-terracotta overflow-hidden shadow-brutal-sm">
               <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-light/20">
-                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-light/80">
+                <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-widest text-vibe-light/80">
+                  <span className="text-emerald-300">✓</span>
                   стало
                 </span>
                 <span className="font-mono-tech text-[10px] text-vibe-light/70 tabular-nums">~42 сек</span>
               </div>
               <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-light overflow-x-auto whitespace-pre">
-{`$ vibe init --sanctuary
-$ prompt("лендинг как джаз")
-→ assembling 200 modules
-→ styling + motion + 3D
-→ responsive + a11y
-$ vibe deploy --prod
+{`✓ vibe init --sanctuary
+✓ prompt("лендинг как джаз")
+✓ assembling 200 modules
+✓ styling + motion + 3D
+✓ responsive + a11y
+✓ vibe deploy --prod
 ✓ live in 42 regions
 
 flow: ∞   bugs: 0`}
               </pre>
-              <div className="px-4 py-2 border-t border-vibe-light/20 font-mono-tech text-[10px] text-vibe-light/70">
-                1 промпт · 200 модулей · 0 багов
+              <div className="px-4 py-2 border-t border-vibe-light/20 font-mono-tech text-[10px] text-emerald-300/80">
+                ✓ 1 промпт · 200 модулей · 0 багов
               </div>
             </div>
 

@@ -176,11 +176,18 @@ export default function Features() {
                   </div>
                 </div>
 
-                {/* tag row — single line at the bottom (removed "explore →" to reduce clutter) */}
-                <div className="mt-4">
+                {/* tag + "try it" button row — VLM feedback: "add a Try it button to reduce friction" */}
+                <div className="mt-4 flex items-center justify-between">
                   <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/55">
                     {f.tag}
                   </span>
+                  <a
+                    href="#cheatsheet"
+                    className="inline-flex items-center gap-1 font-mono-tech text-[10px] uppercase tracking-wider text-vibe-terracotta opacity-70 group-hover:opacity-100 transition-opacity"
+                  >
+                    попробовать
+                    <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                  </a>
                 </div>
               </motion.article>
             );

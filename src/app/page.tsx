@@ -13,6 +13,7 @@ import CTA from '@/components/vibe/CTA';
 import Footer from '@/components/vibe/Footer';
 import CursorGlow from '@/components/vibe/CursorGlow';
 import ScrollProgress from '@/components/vibe/ScrollProgress';
+import SectionProgress from '@/components/vibe/SectionProgress';
 import BackToTop from '@/components/vibe/BackToTop';
 import LiveDemo from '@/components/vibe/LiveDemo';
 import VibeCheatsheet from '@/components/vibe/VibeCheatsheet';
@@ -34,6 +35,7 @@ export default function Home() {
 
       <Nav />
       <ScrollProgress />
+      <SectionProgress />
       <CursorGlow />
       <BackToTop />
 
