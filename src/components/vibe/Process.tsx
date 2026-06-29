@@ -42,11 +42,11 @@ const steps = [
   },
 ];
 
-const accentMap: Record<string, { dot: string; bg: string; text: string; border: string; glow: string }> = {
-  sand: { dot: 'bg-vibe-sand', bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'bg-vibe-sand', glow: 'from-vibe-sand/20' },
-  sage: { dot: 'bg-vibe-sage', bg: 'bg-vibe-sage/20', text: 'text-vibe-terracotta', border: 'bg-vibe-sage', glow: 'from-vibe-sage/20' },
-  terracotta: { dot: 'bg-vibe-terracotta', bg: 'bg-vibe-terracotta/15', text: 'text-vibe-terracotta', border: 'bg-vibe-terracotta', glow: 'from-vibe-terracotta/20' },
-  earth: { dot: 'bg-vibe-earth', bg: 'bg-vibe-earth/10', text: 'text-vibe-earth', border: 'bg-vibe-earth', glow: 'from-vibe-earth/15' },
+const accentMap: Record<string, { dot: string; bg: string; text: string; border: string; glow: string; bar: string; numText: string; codeBorder: string }> = {
+  sand: { dot: 'bg-vibe-sand', bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'bg-vibe-sand', glow: 'from-vibe-sand/20', bar: 'bg-vibe-sand', numText: 'text-vibe-sand', codeBorder: 'border-l-vibe-sand/70' },
+  sage: { dot: 'bg-vibe-sage', bg: 'bg-vibe-sage/20', text: 'text-vibe-terracotta', border: 'bg-vibe-sage', glow: 'from-vibe-sage/20', bar: 'bg-vibe-sage', numText: 'text-vibe-sage', codeBorder: 'border-l-vibe-sage/70' },
+  terracotta: { dot: 'bg-vibe-terracotta', bg: 'bg-vibe-terracotta/15', text: 'text-vibe-terracotta', border: 'bg-vibe-terracotta', glow: 'from-vibe-terracotta/20', bar: 'bg-vibe-terracotta', numText: 'text-vibe-terracotta', codeBorder: 'border-l-vibe-terracotta/70' },
+  earth: { dot: 'bg-vibe-earth', bg: 'bg-vibe-earth/10', text: 'text-vibe-earth', border: 'bg-vibe-earth', glow: 'from-vibe-earth/15', bar: 'bg-vibe-earth', numText: 'text-vibe-earth/40', codeBorder: 'border-l-vibe-earth/50' },
 };
 
 export default function Process() {
@@ -130,18 +130,20 @@ export default function Process() {
                   {/* card — testimonial-style */}
                   <div className="md:pt-24">
                     <div className="group/card relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-vibe-terracotta/50 hover:shadow-brutal-sm overflow-hidden">
+                      {/* per-step top accent bar — distinct colour for each stage */}
+                      <span className={`absolute left-0 right-0 top-0 h-1 ${a.bar}`} />
                       {/* accent glow on hover */}
                       <div className={`pointer-events-none absolute -inset-px opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 bg-gradient-to-br ${a.glow} to-transparent rounded-2xl`} />
 
                       <div className="relative">
-                        {/* large prominent icon + number — the visual cue VLM flagged as missing */}
+                        {/* large prominent icon + number — the number now uses the step's own accent colour */}
                         <div className="flex items-center justify-between mb-5">
                           <span className={`relative inline-flex h-14 w-14 items-center justify-center rounded-2xl ${a.bg} ${a.text} transition-all duration-300 group-hover/card:scale-110 group-hover/card:-rotate-3`}>
                             <Icon className="h-7 w-7" strokeWidth={1.8} />
                             {/* pulse ring on hover */}
                             <span className={`absolute inset-0 rounded-2xl ${a.border} opacity-0 group-hover/card:opacity-30 group-hover/card:animate-vibe-pulse`} />
                           </span>
-                          <span className="font-sans font-black text-3xl text-vibe-earth/10 group-hover/card:text-vibe-terracotta/20 transition-colors tabular-nums">
+                          <span className={`font-sans font-black text-3xl ${a.numText}/20 group-hover/card:${a.numText}/40 transition-colors tabular-nums`}>
                             {s.n}
                           </span>
                         </div>
@@ -156,8 +158,8 @@ export default function Process() {
                           напр. {s.example}
                         </p>
 
-                        {/* code chip with accent left-border */}
-                        <div className={`mt-4 rounded-lg bg-vibe-earth/[0.04] border border-vibe-earth/10 border-l-2 border-l-vibe-terracotta/60 px-3 py-2 font-mono-tech text-[11px] text-vibe-earth/80 overflow-x-auto`}>
+                        {/* code chip with per-step accent left-border */}
+                        <div className={`mt-4 rounded-lg bg-vibe-earth/[0.04] border border-vibe-earth/10 border-l-2 ${a.codeBorder} px-3 py-2 font-mono-tech text-[11px] text-vibe-earth/80 overflow-x-auto`}>
                           <span className="text-vibe-terracotta select-none">$ </span>
                           {s.code}
                         </div>

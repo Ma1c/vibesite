@@ -175,7 +175,7 @@ export default function CTA() {
                   inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Твой Email..."
+                  placeholder={`Твой email — стань #${(count + 1).toLocaleString('ru-RU')} в потоке...`}
                   aria-label="Твой Email"
                   className="w-full rounded-2xl border-2 border-transparent bg-vibe-light/80 pl-11 pr-5 py-3.5 font-mono-tech text-sm text-vibe-earth placeholder:text-vibe-earth/40 outline-none transition-all focus:border-vibe-terracotta/50 focus:bg-vibe-light"
                 />

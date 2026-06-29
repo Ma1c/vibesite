@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Quote, BadgeCheck, Sparkles } from 'lucide-react';
+import { Quote, BadgeCheck, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 
 /* Diversified testimonials with specific, concrete use cases (VLM feedback:
    "repetitive quotes reduce credibility — diversify with unique, specific use cases"). */
@@ -16,17 +16,6 @@ const testimonials = [
   { quote: 'API, авторизация, база — всё поднялось с одного промпта.', author: 'Дима Л.', role: 'backend mage', category: 'backend', accent: 'terracotta', rating: 5 },
   { quote: 'Анимации, которые я описал словами, ожили точь-в-точь.', author: 'Кира М.', role: 'frontend shaman', category: 'frontend', accent: 'sand', rating: 5 },
 ];
-
-/* The featured testimonial — a larger, static, high-impact quote that anchors
-   the section. Shown above the marquee, rotates to the highest-rated quote
-   from the currently active filter category. */
-const featuredByCategory: Record<string, typeof testimonials[number]> = {
-  all: testimonials[2],            // "Это не IDE. Это музыкальный инструмент для кода."
-  frontend: testimonials[0],       // "Я перестал гуглить синтаксис..."
-  backend: testimonials[6],        // "API, авторизация, база — всё поднялось с одного промпта."
-  creative: testimonials[5],       // "Собрал 3D-портфолио за 2 часа..."
-  founder: testimonials[1],        // "Деплой за клик. Вайб за секунду. Баги — никогда."
-};
 
 const categories = [
   { id: 'all', label: 'все' },
@@ -44,14 +33,20 @@ const accentBg: Record<string, string> = {
 
 export default function Testimonials() {
   const [filter, setFilter] = useState('all');
+  const [featuredIdx, setFeaturedIdx] = useState(0);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return testimonials;
     return testimonials.filter((t) => t.category === filter);
   }, [filter]);
 
-  // Featured testimonial rotates to the best quote from the active filter.
-  const featured = featuredByCategory[filter] ?? testimonials[2];
+  // Clamp the featured index to the filtered range (handles filter changes
+  // without a useEffect — derived state, no cascading renders).
+  const safeIdx = filtered.length > 0 ? featuredIdx % filtered.length : 0;
+  const featured = filtered[safeIdx] ?? testimonials[0];
+
+  const prevFeatured = () => setFeaturedIdx((i) => (i - 1 + filtered.length) % filtered.length);
+  const nextFeatured = () => setFeaturedIdx((i) => (i + 1) % filtered.length);
 
   // Two marquee rows from the filtered set.
   const row1 = [...filtered, ...filtered];
@@ -116,11 +111,12 @@ export default function Testimonials() {
         </motion.div>
       </div>
 
-      {/* featured testimonial — large, static, anchors the section */}
+      {/* featured testimonial — carousel with prev/next (VLM feedback:
+          "underutilized filter chips" → now the featured card is interactive) */}
       <div className="mx-auto max-w-5xl px-5 sm:px-8 mb-12">
         <AnimatePresence mode="wait">
           <motion.figure
-            key={filter}
+            key={`${filter}-${safeIdx}`}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -130,11 +126,30 @@ export default function Testimonials() {
             {/* decorative giant quote mark */}
             <Quote className="absolute -top-2 -left-2 h-24 w-24 text-vibe-terracotta/8 fill-vibe-terracotta/5" aria-hidden />
             <div className="relative">
-              <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="h-4 w-4 text-vibe-terracotta" />
-                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-terracotta">
-                  отзыв недели
-                </span>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-vibe-terracotta" />
+                  <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-terracotta">
+                    отзыв · {safeIdx + 1} / {filtered.length}
+                  </span>
+                </div>
+                {/* prev/next carousel controls */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={prevFeatured}
+                    aria-label="Предыдущий отзыв"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-vibe-earth/15 text-vibe-earth/60 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={nextFeatured}
+                    aria-label="Следующий отзыв"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-vibe-earth/15 text-vibe-earth/60 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
               <blockquote className="font-sans text-xl sm:text-2xl md:text-3xl font-medium leading-relaxed text-vibe-earth">
                 «{featured.quote}»
@@ -151,6 +166,19 @@ export default function Testimonials() {
                   <span className="font-mono-tech text-xs text-vibe-earth/60">{featured.role}</span>
                 </div>
               </figcaption>
+              {/* dot indicators — clickable, jump to a specific testimonial */}
+              <div className="mt-6 flex items-center gap-1.5">
+                {filtered.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setFeaturedIdx(i)}
+                    aria-label={`Отзыв ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === safeIdx ? 'w-6 bg-vibe-terracotta' : 'w-1.5 bg-vibe-earth/20 hover:bg-vibe-earth/40'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </motion.figure>
         </AnimatePresence>

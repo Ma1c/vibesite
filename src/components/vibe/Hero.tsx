@@ -61,10 +61,10 @@ export default function Hero() {
           </span>
         </motion.h1>
 
-        {/* benefit tagline — the clear value prop the VLM flagged as missing */}
+        {/* benefit tagline — concrete value prop (VLM feedback: clarify "10× faster") */}
         <motion.div variants={item} className="mt-4 flex items-center gap-2 font-mono-tech text-sm sm:text-base text-vibe-terracotta font-semibold">
           <span className="inline-block w-8 h-px bg-vibe-terracotta" />
-          создавай приложения в 10× быстрее
+          создавай приложения в 10× быстрее — без синтаксиса, без рутины
         </motion.div>
 
         {/* subheadline */}

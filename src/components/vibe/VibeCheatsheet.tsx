@@ -87,15 +87,14 @@ const prompts: Prompt[] = [
   },
 ];
 
-const accentMap: Record<Prompt['accent'], { bg: string; text: string; border: string; chip: string; bar: string }> = {
-  terracotta: { bg: 'bg-vibe-terracotta/10', text: 'text-vibe-terracotta', border: 'hover:border-vibe-terracotta/50', chip: 'bg-vibe-terracotta/10 text-vibe-terracotta', bar: 'bg-vibe-terracotta' },
-  sage: { bg: 'bg-vibe-sage/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sage/50', chip: 'bg-vibe-sage/15 text-vibe-terracotta', bar: 'bg-vibe-sage' },
-  sand: { bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sand/50', chip: 'bg-vibe-sand/15 text-vibe-terracotta', bar: 'bg-vibe-sand' },
-  earth: { bg: 'bg-vibe-earth/8', text: 'text-vibe-earth', border: 'hover:border-vibe-earth/50', chip: 'bg-vibe-earth/8 text-vibe-earth/70', bar: 'bg-vibe-earth' },
+const accentMap: Record<Prompt['accent'], { bg: string; text: string; border: string; bar: string }> = {
+  terracotta: { bg: 'bg-vibe-terracotta/10', text: 'text-vibe-terracotta', border: 'hover:border-vibe-terracotta/50', bar: 'bg-vibe-terracotta' },
+  sage: { bg: 'bg-vibe-sage/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sage/50', bar: 'bg-vibe-sage' },
+  sand: { bg: 'bg-vibe-sand/15', text: 'text-vibe-terracotta', border: 'hover:border-vibe-sand/50', bar: 'bg-vibe-sand' },
+  earth: { bg: 'bg-vibe-earth/8', text: 'text-vibe-earth', border: 'hover:border-vibe-earth/50', bar: 'bg-vibe-earth' },
 };
 
 const complexityLabel = ['●○○', '●●○', '●●●'];
-const complexityText = ['легко', 'средне', 'сложно'];
 
 export default function VibeCheatsheet() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -259,33 +258,30 @@ export default function VibeCheatsheet() {
                 {/* colored accent bar on the left edge — visual hierarchy per type */}
                 <span className={`absolute left-0 top-0 bottom-0 w-1 ${a.bar}`} />
 
-                {/* icon + category chip */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${a.bg} ${a.text} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
-                    <Icon className="h-5 w-5" strokeWidth={1.7} />
+                {/* icon + title + meta in one compact header row — reduced density */}
+                <div className="flex items-center gap-3 mb-3">
+                  <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${a.bg} ${a.text} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+                    <Icon className="h-4.5 w-4.5" strokeWidth={1.7} />
                   </span>
-                  <span className={`font-mono-tech text-[9px] uppercase tracking-widest px-2.5 py-1 rounded-full ${a.chip}`}>
-                    {p.category}
-                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-sans font-bold text-base text-vibe-earth leading-tight">{p.title}</h3>
+                    {/* compact meta line: category · complexity · time (was 2 separate rows) */}
+                    <div className="flex items-center gap-2 font-mono-tech text-[9px] uppercase tracking-wider text-vibe-earth/45 mt-0.5">
+                      <span>{p.category}</span>
+                      <span className="text-vibe-earth/20">·</span>
+                      <span className="text-vibe-terracotta tracking-tighter">{complexityLabel[p.complexity - 1]}</span>
+                      <span className="text-vibe-earth/20">·</span>
+                      <span className="inline-flex items-center gap-0.5 tabular-nums">
+                        <Clock className="h-2.5 w-2.5" />
+                        {p.time}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <h3 className="font-sans font-bold text-lg text-vibe-earth">{p.title}</h3>
-                <p className="mt-1.5 font-mono-tech text-xs leading-relaxed text-vibe-earth/65 flex-1">
+                <p className="font-mono-tech text-xs leading-relaxed text-vibe-earth/65 flex-1">
                   {p.desc}
                 </p>
-
-                {/* complexity + time meta row — quick-glance scannability */}
-                <div className="mt-3 flex items-center gap-3 font-mono-tech text-[10px]">
-                  <span className="inline-flex items-center gap-1.5 text-vibe-earth/60">
-                    <span className="text-vibe-terracotta tracking-tighter">{complexityLabel[p.complexity - 1]}</span>
-                    <span className="uppercase tracking-widest text-vibe-earth/45">{complexityText[p.complexity - 1]}</span>
-                  </span>
-                  <span className="text-vibe-earth/20">·</span>
-                  <span className="inline-flex items-center gap-1 text-vibe-earth/55 tabular-nums">
-                    <Clock className="h-3 w-3" />
-                    {p.time}
-                  </span>
-                </div>
 
                 {/* prompt code block with copy button */}
                 <div className="mt-4 rounded-xl border border-vibe-earth/10 bg-vibe-earth/[0.04] overflow-hidden">
