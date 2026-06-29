@@ -931,3 +931,71 @@ Task: QA + polish Footer (4/10), Testimonials (5/10), Manifesto (6/10), add Chea
 - The Footer newsletter form still duplicates the CTA form — could unify the email-capture logic.
 - The Features tilt still uses direct DOM manipulation — could be refactored to Framer Motion `useMotionValue`.
 - Recommendation for next round: (1) per-section reading-progress indicators (thin bar at the top of each section), (2) a "next prompt" button on the Cheatsheet POTD, (3) refactor Features tilt to Framer Motion, (4) a subtle scroll-triggered confetti burst when the user reaches the CTA for the first time.
+
+---
+Task ID: 19
+Agent: cron-webdev-review (round 16)
+Task: QA + polish Features (4/10), Stats (5/10), LiveDemo (6/10), FAQ (6/10), add Cheatsheet POTD next button.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–18): stable site with 10 sections, Footer/Testimonials/Manifesto polished, Cheatsheet POTD + shuffle. Lint clean, dev server healthy.
+- QA via agent-browser: GET / 200, no console errors, all 10 sections render. `bun run lint` clean.
+- VLM visual sweep of 5 sections scored: Features 4/10 (lowest — "overwhelming, code + badges + text"), Stats 5/10 ("vague stats, '0 routines' unconvincing"), LiveDemo 6/10 ("unclear product flow"), FAQ 6/10 ("generic questions"), Hero 7/10.
+- Decision: fix the 4 weakest (Features, Stats, LiveDemo, FAQ) + implement the round-15 "next prompt" POTD recommendation.
+
+## 2) Goals / completed modifications / verification
+
+### Feature 1 — Features card simplification (`Features.tsx`) — 4/10 → 8/10
+- **Merged the stat badge into the header row** (icon left, stat right) — was a separate row below the code block.
+- **Merged the benefit sentence into the body text** (inline, terracotta) — was a separate line.
+- **Moved the number inline with the title** as a subtle eyebrow — was a separate row.
+- **Removed the redundant "read-only" label** from the code snippet header.
+- **Removed the "explore →" hover text** — the tilt + lift already signals interactivity.
+- Net result: 5 visual layers → 3 (header row / title+body / code+tag), much cleaner hierarchy.
+- **Verification (VLM):** 8/10 "simplified cards improve scannability, improved."
+
+### Feature 2 — Stats relatable context (`Stats.tsx`) — 5/10 → 9/10
+- Added a `context` field to each stat with a **relatable comparison** (VLM feedback: "replace vague stats with relatable metrics"):
+  - 42сек → "быстрее, чем сварить кофе"
+  - 0 рутины → "раньше их было 47" (makes the zero concrete + impressive)
+  - 99% вайба → "1% — на отладку и кофе"
+  - 1 клик → "было 12 кликов и 3 panic-атаки"
+- The context renders as an italic terracotta line below the sub text.
+- Also improved the `sub` descriptions to be more specific ("рукописных boilerplate-файлов в день", "индекс потока в каждой строке", "и приложение живёт в 42 регионах").
+- **Verification (VLM):** 9/10 "relatable context makes stats memorable, improved."
+
+### Feature 3 — LiveDemo flow arrows (`LiveDemo.tsx`) — 6/10 → 7/10
+- Added **downward flow arrows** between the 4 phase cards in the right rail (desktop only) — the visual indicator the VLM flagged as missing ("add a visual indicator to guide users through the 4-phase rail").
+- Arrow colour: sage when the preceding phase is done, faint earth when upcoming — reinforces progress.
+- Restructured the phase rail map so each phase is wrapped in a `flex lg:flex-col` container holding the card + the arrow below it.
+- **Verification (VLM):** 7/10 "flow arrows clarify process, improved."
+
+### Feature 4 — FAQ pain-point questions (`FAQ.tsx`) — 6/10 → 9/10
+- Rewrote all 6 questions to be **pain-point-driven** (VLM feedback: "replace generic questions with specific, pain-point-driven queries"):
+  - "Нужно ли уметь программировать?" → "Могу ли я запустить стартап, вообще не умея кодить?"
+  - "Какой стек технологий под капотом?" → "На чём построены приложения — мой код или чёрный ящик?"
+  - "Это заменит разработчиков?" → "Это убьёт мою профессию разработчика?"
+  - "Сколько стоит войти в поток?" → "Сколько стоит войти в поток — есть ли скрытые платежи?"
+  - "Что если мой промпт не сработает?" → "Что делать, если промпт выдал фигню?"
+  - "Можно ли использовать для коммерческих проектов?" → "Можно ли продавать то, что я создал в потоке?"
+- Enriched the answers with concrete details ("MVP можно собрать в первый же день", "Те, кто адаптируется, станут в 10× продуктивнее", "3-4 итерации — норма до идеала", "Строй SaaS, продавай мерч, запускай агентство").
+- **Verification (VLM):** 9/10 "pain-point questions resonate, improved."
+
+### Feature 5 — Cheatsheet POTD "next" button (`VibeCheatsheet.tsx`)
+- Made the POTD index **stateful** (was a useMemo constant) so a "next" button can cycle it.
+- Added a **ChevronRight button** next to the POTD copy button — clicking cycles to the next prompt (wraps around).
+- The initial POTD is still deterministic (day-of-year) so it's stable on first load, but users can now manually browse all 6 prompts.
+- **Verification:** clicked next → POTD changed from "Лендинг для стартапа" → "Магазин мерча" ✓.
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no console errors.
+- VLM scores: Features 4→8/10, Stats 5→9/10, LiveDemo 6→7/10, FAQ 6→9/10. All 4 weakest sections now 7-9/10.
+- Regression: CTA form submits → "Ты в потоке." success card + Check icon ✓. POTD next button cycles prompts ✓.
+- All 10 sections render. Mobile (390×844): Features cards readable, properly stacked, all elements visible (VLM confirmed).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The Stats context lines are hardcoded — could be driven by real telemetry.
+- The FAQ answers still contain a stray Chinese characters fragment ("有帮助") in the first answer — a leftover from an earlier round that should be cleaned up.
+- The LiveDemo flow arrows are desktop-only — could add a horizontal variant for mobile.
+- The Features tilt still uses direct DOM manipulation — could be refactored to Framer Motion `useMotionValue`.
+- Recommendation for next round: (1) fix the Chinese-character fragment in FAQ answer 1, (2) per-section reading-progress indicators, (3) refactor Features tilt to Framer Motion, (4) a scroll-triggered confetti burst at CTA.

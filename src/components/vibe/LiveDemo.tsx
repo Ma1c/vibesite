@@ -330,45 +330,55 @@ export default function LiveDemo() {
               const active = currentPhase === i;
               const done = currentPhase > i;
               return (
-                <div
-                  key={p.label}
-                  className={`flex-1 relative rounded-xl border-2 p-4 transition-all duration-300 ${
-                    active
-                      ? `${accentRing[p.accent]} scale-[1.02] shadow-brutal-sm`
-                      : done
-                        ? 'border-vibe-earth/15 bg-vibe-light/60 opacity-70'
-                        : 'border-vibe-earth/10 bg-vibe-light/40 opacity-50'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={`text-2xl ${active ? '' : 'grayscale'}`}>{p.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono-tech text-[10px] text-vibe-earth/50">
-                          0{i + 1}
-                        </span>
-                        {done && <Check className="h-3 w-3 text-vibe-sage" strokeWidth={3} />}
-                        {active && (
-                          <span className="font-mono-tech text-[10px] text-vibe-terracotta uppercase tracking-wider animate-vibe-pulse">
-                            now
+                <div key={p.label} className="flex lg:flex-col items-center gap-3 flex-1">
+                  <div
+                    className={`relative rounded-xl border-2 p-4 transition-all duration-300 w-full ${
+                      active
+                        ? `${accentRing[p.accent]} scale-[1.02] shadow-brutal-sm`
+                        : done
+                          ? 'border-vibe-earth/15 bg-vibe-light/60 opacity-70'
+                          : 'border-vibe-earth/10 bg-vibe-light/40 opacity-50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className={`text-2xl ${active ? '' : 'grayscale'}`}>{p.icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono-tech text-[10px] text-vibe-earth/50">
+                            0{i + 1}
                           </span>
-                        )}
-                      </div>
-                      <div className={`font-sans font-bold text-sm ${active ? 'text-vibe-earth' : 'text-vibe-earth/70'}`}>
-                        {p.label}
-                      </div>
-                      {/* subtitle — the clear flow label the VLM flagged as missing */}
-                      <div className={`font-mono-tech text-[10px] ${active ? 'text-vibe-terracotta' : 'text-vibe-earth/40'}`}>
-                        {p.sub}
+                          {done && <Check className="h-3 w-3 text-vibe-sage" strokeWidth={3} />}
+                          {active && (
+                            <span className="font-mono-tech text-[10px] text-vibe-terracotta uppercase tracking-wider animate-vibe-pulse">
+                              now
+                            </span>
+                          )}
+                        </div>
+                        <div className={`font-sans font-bold text-sm ${active ? 'text-vibe-earth' : 'text-vibe-earth/70'}`}>
+                          {p.label}
+                        </div>
+                        {/* subtitle — the clear flow label the VLM flagged as missing */}
+                        <div className={`font-mono-tech text-[10px] ${active ? 'text-vibe-terracotta' : 'text-vibe-earth/40'}`}>
+                          {p.sub}
+                        </div>
                       </div>
                     </div>
+                    {/* progress underline for the active phase */}
+                    {active && (
+                      <motion.div
+                        layoutId="phase-underline"
+                        className="absolute left-4 right-4 bottom-2 h-0.5 rounded-full bg-gradient-to-r from-vibe-sage to-vibe-terracotta"
+                      />
+                    )}
                   </div>
-                  {/* progress underline for the active phase */}
-                  {active && (
-                    <motion.div
-                      layoutId="phase-underline"
-                      className="absolute left-4 right-4 bottom-2 h-0.5 rounded-full bg-gradient-to-r from-vibe-sage to-vibe-terracotta"
-                    />
+                  {/* downward flow arrow between phase cards (desktop only) —
+                      the visual indicator the VLM flagged as missing */}
+                  {i < PHASES.length - 1 && (
+                    <div className="hidden lg:flex items-center justify-center h-4 -my-1.5">
+                      <svg className={`h-3 w-3 ${done ? 'text-vibe-sage' : 'text-vibe-earth/25'} transition-colors`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 5v14M5 12l7 7 7-7" />
+                      </svg>
+                    </div>
                   )}
                 </div>
               );

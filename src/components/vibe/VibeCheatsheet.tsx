@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Sparkles, ShoppingBag, Gamepad2, Newspaper, BarChart3, Clock, Shuffle, Star } from 'lucide-react';
+import { Copy, Check, Sparkles, ShoppingBag, Gamepad2, Newspaper, BarChart3, Clock, Shuffle, Star, ChevronRight } from 'lucide-react';
 
 /* ============================================================
    VibeCheatsheet — a grid of copyable example prompts that
@@ -101,15 +101,20 @@ export default function VibeCheatsheet() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [order, setOrder] = useState<number[]>(() => prompts.map((_, i) => i));
 
-  // "Prompt of the Day" — deterministic based on day-of-year so it changes
-  // daily but is stable within a session (no hydration mismatch).
-  const potdIdx = useMemo(() => {
+  // "Prompt of the Day" — starts deterministic (day-of-year) so it changes
+  // daily, but is stateful so the "next" button can cycle it manually.
+  const dayOfYearIdx = useMemo(() => {
     const now = new Date();
     const start = new Date(now.getFullYear(), 0, 0);
     const dayOfYear = Math.floor((now.getTime() - start.getTime()) / 86400000);
     return dayOfYear % prompts.length;
   }, []);
+  const [potdIdx, setPotdIdx] = useState(dayOfYearIdx);
   const potd = prompts[potdIdx];
+
+  const nextPotd = useCallback(() => {
+    setPotdIdx((prev) => (prev + 1) % prompts.length);
+  }, []);
 
   const shuffle = useCallback(() => {
     setOrder((prev) => {
@@ -204,23 +209,33 @@ export default function VibeCheatsheet() {
                 <p className="font-mono-tech text-xs text-vibe-earth/65 truncate">{potd.desc}</p>
               </div>
             </div>
-            <button
-              onClick={copyPotd}
-              aria-label="Скопировать промпт дня"
-              className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider px-4 py-2.5 rounded-full bg-vibe-terracotta text-vibe-light hover:bg-vibe-earth transition-colors shrink-0 self-start sm:self-center"
-            >
-              {copiedIdx === -1 ? (
-                <>
-                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  <span>скопировано</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>скопировать</span>
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+              <button
+                onClick={copyPotd}
+                aria-label="Скопировать промпт дня"
+                className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider px-4 py-2.5 rounded-full bg-vibe-terracotta text-vibe-light hover:bg-vibe-earth transition-colors"
+              >
+                {copiedIdx === -1 ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    <span>скопировано</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>скопировать</span>
+                  </>
+                )}
+              </button>
+              {/* next-prompt button — cycles the POTD manually (round-15 rec) */}
+              <button
+                onClick={nextPotd}
+                aria-label="Следующий промпт"
+                className="inline-flex items-center justify-center h-[2.6rem] w-[2.6rem] rounded-full border-2 border-vibe-earth/15 text-vibe-earth/60 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </motion.div>
 

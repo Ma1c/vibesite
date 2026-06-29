@@ -133,35 +133,38 @@ export default function Features() {
                 style={{ transformStyle: 'preserve-3d', transition: 'transform 0.15s ease-out' }}
                 className="group relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-6 hover:border-vibe-terracotta/50 hover:shadow-brutal-sm cursor-default"
               >
-                {/* icon + index row */}
-                <div className="flex items-center justify-between mb-3">
+                {/* icon + stat badge row — cleaner hierarchy: icon left, stat right */}
+                <div className="flex items-center justify-between mb-4">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-vibe-terracotta/15 text-vibe-terracotta transition-all duration-300 group-hover:scale-110 group-hover:rotate-3">
                     <Icon className="h-5 w-5" strokeWidth={1.6} />
                   </div>
-                  <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40">
-                    {f.n}
+                  {/* stat badge — moved up to replace the old number + bottom tag row */}
+                  <span className="inline-flex items-baseline gap-1 rounded-lg bg-vibe-sage/15 px-2.5 py-1">
+                    <span className="font-sans font-black text-sm text-vibe-terracotta tabular-nums">{f.stat}</span>
+                    <span className="font-mono-tech text-[9px] uppercase tracking-wider text-vibe-earth/50">{f.statLabel}</span>
                   </span>
                 </div>
 
-                <h3 className="font-sans font-bold text-xl text-vibe-earth">
-                  {f.title}
-                </h3>
+                {/* title + number inline — the number now acts as a subtle eyebrow */}
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/35">{f.n}</span>
+                  <h3 className="font-sans font-bold text-xl text-vibe-earth">
+                    {f.title}
+                  </h3>
+                </div>
+
+                {/* body — now includes the benefit inline (was a separate line) */}
                 <p className="mt-2 font-mono-tech text-sm leading-relaxed text-vibe-earth/70">
-                  {f.body}
+                  {f.body}{' '}
+                  <span className="text-vibe-terracotta font-medium">{f.benefit}</span>
                 </p>
 
-                {/* benefit sentence — concrete value (VLM feedback: "add benefit per feature") */}
-                <p className="mt-2 font-sans text-xs leading-relaxed text-vibe-terracotta font-medium">
-                  → {f.benefit}
-                </p>
-
-                {/* code snippet block with language label */}
+                {/* code snippet block — simplified header (removed "read-only") */}
                 <div className="mt-4 rounded-xl border border-vibe-earth/10 bg-vibe-earth/[0.04] overflow-hidden">
-                  <div className="flex items-center justify-between px-3 py-1 border-b border-vibe-earth/10 bg-vibe-earth/[0.02]">
+                  <div className="px-3 py-1 border-b border-vibe-earth/10 bg-vibe-earth/[0.02]">
                     <span className="font-mono-tech text-[9px] uppercase tracking-widest text-vibe-earth/35">
                       {f.n === '01' ? 'prompt.ts' : f.n === '02' ? 'theme.config' : 'cli'}
                     </span>
-                    <span className="font-mono-tech text-[9px] text-vibe-earth/30">read-only</span>
                   </div>
                   <div className="px-3 py-2 font-mono-tech text-[11px] leading-relaxed overflow-x-auto">
                     <span className="text-vibe-earth/30 select-none mr-2">$</span>
@@ -173,20 +176,10 @@ export default function Features() {
                   </div>
                 </div>
 
-                {/* stat badge — quick-glance metric */}
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="inline-flex items-baseline gap-1 rounded-lg bg-vibe-sage/15 px-2.5 py-1">
-                    <span className="font-sans font-black text-sm text-vibe-terracotta tabular-nums">{f.stat}</span>
-                    <span className="font-mono-tech text-[9px] uppercase tracking-wider text-vibe-earth/50">{f.statLabel}</span>
-                  </span>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between">
+                {/* tag row — single line at the bottom (removed "explore →" to reduce clutter) */}
+                <div className="mt-4">
                   <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/55">
                     {f.tag}
-                  </span>
-                  <span className="font-mono-tech text-xs text-vibe-terracotta opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
-                    explore →
                   </span>
                 </div>
               </motion.article>

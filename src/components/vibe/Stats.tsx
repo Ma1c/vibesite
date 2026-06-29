@@ -10,6 +10,7 @@ const stats = [
     suffix: 'сек',
     label: 'средний билд',
     sub: 'от промпта до деплоя',
+    context: 'быстрее, чем сварить кофе',
     icon: Clock,
     accent: 'sand',
     spark: [38, 45, 41, 48, 42, 39, 44, 42],
@@ -20,7 +21,8 @@ const stats = [
     value: 0,
     suffix: '',
     label: 'рутины',
-    sub: 'в твоём рабочем дне',
+    sub: 'рукописных boilerplate-файлов в день',
+    context: 'раньше их было 47',
     icon: BugOff,
     accent: 'sage',
     spark: [12, 9, 7, 5, 3, 2, 1, 0],
@@ -32,7 +34,8 @@ const stats = [
     value: 99,
     suffix: '%',
     label: 'вайба',
-    sub: 'в каждой строке',
+    sub: 'индекс потока в каждой строке',
+    context: '1% — на отладку и кофе',
     icon: Sparkles,
     accent: 'terracotta',
     spark: [88, 91, 93, 95, 96, 97, 98, 99],
@@ -41,9 +44,10 @@ const stats = [
   },
   {
     value: 1,
-    suffix: 'клик',
+    suffix: ' клик',
     label: 'до прод',
-    sub: 'и приложение живёт',
+    sub: 'и приложение живёт в 42 регионах',
+    context: 'было 12 кликов и 3 panic-атаки',
     icon: Rocket,
     accent: 'earth',
     spark: [5, 4, 4, 3, 3, 2, 2, 1],
@@ -226,6 +230,10 @@ export default function Stats() {
                     </div>
                     <div className="mt-1 font-mono-tech text-[11px] text-vibe-earth/45">
                       {s.sub}
+                    </div>
+                    {/* relatable context — the concrete comparison the VLM flagged as missing */}
+                    <div className="mt-1.5 font-sans text-[11px] italic text-vibe-terracotta/80">
+                      {s.context}
                     </div>
 
                     {/* sparkline + trend legend — enlarged + stacked for legibility */}
