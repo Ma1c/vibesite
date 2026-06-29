@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Copy, Check, Sparkles, ShoppingBag, Gamepad2, Newspaper, BarChart3, Clock } from 'lucide-react';
+import { Copy, Check, Sparkles, ShoppingBag, Gamepad2, Newspaper, BarChart3, Clock, Shuffle, Star } from 'lucide-react';
 
 /* ============================================================
    VibeCheatsheet — a grid of copyable example prompts that
@@ -99,6 +99,28 @@ const complexityText = ['легко', 'средне', 'сложно'];
 
 export default function VibeCheatsheet() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [order, setOrder] = useState<number[]>(() => prompts.map((_, i) => i));
+
+  // "Prompt of the Day" — deterministic based on day-of-year so it changes
+  // daily but is stable within a session (no hydration mismatch).
+  const potdIdx = useMemo(() => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((now.getTime() - start.getTime()) / 86400000);
+    return dayOfYear % prompts.length;
+  }, []);
+  const potd = prompts[potdIdx];
+
+  const shuffle = useCallback(() => {
+    setOrder((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    });
+  }, []);
 
   const copy = async (text: string, idx: number) => {
     try {
@@ -110,6 +132,16 @@ export default function VibeCheatsheet() {
     setTimeout(() => setCopiedIdx((prev) => (prev === idx ? null : prev)), 1800);
   };
 
+  const copyPotd = async () => {
+    try {
+      await navigator.clipboard.writeText(potd.prompt);
+    } catch {
+      // no-op
+    }
+    setCopiedIdx(-1); // -1 = the POTD card
+    setTimeout(() => setCopiedIdx((prev) => (prev === -1 ? null : prev)), 1800);
+  };
+
   return (
     <section id="cheatsheet" className="relative px-5 sm:px-8 py-24 sm:py-32">
       <div className="mx-auto max-w-7xl">
@@ -119,7 +151,7 @@ export default function VibeCheatsheet() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-15%' }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12"
+          className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-8"
         >
           <div>
             <div className="font-mono-tech text-[11px] uppercase tracking-[0.25em] text-vibe-earth/60">
@@ -130,24 +162,83 @@ export default function VibeCheatsheet() {
               <span className="text-vibe-terracotta">промптов</span>
             </h2>
           </div>
-          <p className="font-mono-tech text-xs sm:text-sm text-vibe-earth/70 max-w-xs leading-relaxed">
-            6 готовых вайбов. скопируй — и запусти свой следующий продукт.
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="font-mono-tech text-xs sm:text-sm text-vibe-earth/70 max-w-xs leading-relaxed hidden lg:block">
+              6 готовых вайбов. скопируй — и запусти свой следующий продукт.
+            </p>
+            {/* shuffle button — randomizes the card order */}
+            <button
+              onClick={shuffle}
+              className="inline-flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-wider px-3 py-2 rounded-full border-2 border-vibe-earth/15 text-vibe-earth/70 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors shrink-0"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">перемешать</span>
+            </button>
+          </div>
         </motion.div>
 
-        {/* prompt card grid */}
+        {/* Prompt of the Day — a large featured banner above the grid */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-10%' }}
+          transition={{ duration: 0.6 }}
+          className="mb-8 relative rounded-2xl border-2 border-vibe-terracotta/40 bg-gradient-to-br from-vibe-terracotta/8 via-vibe-light/80 to-vibe-sage/8 backdrop-blur-md p-5 sm:p-6 overflow-hidden shadow-brutal-sm"
+        >
+          <span className="absolute left-0 top-0 bottom-0 w-1 bg-vibe-terracotta" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-vibe-terracotta/15 text-vibe-terracotta">
+                <Star className="h-6 w-6 fill-vibe-terracotta/20" strokeWidth={1.7} />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="font-mono-tech text-[9px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-vibe-terracotta/15 text-vibe-terracotta">
+                    промпт дня
+                  </span>
+                  <span className="font-mono-tech text-[9px] uppercase tracking-widest text-vibe-earth/40">
+                    {potd.category} · {complexityLabel[potd.complexity - 1]} · {potd.time}
+                  </span>
+                </div>
+                <h3 className="font-sans font-bold text-lg text-vibe-earth truncate">{potd.title}</h3>
+                <p className="font-mono-tech text-xs text-vibe-earth/65 truncate">{potd.desc}</p>
+              </div>
+            </div>
+            <button
+              onClick={copyPotd}
+              aria-label="Скопировать промпт дня"
+              className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider px-4 py-2.5 rounded-full bg-vibe-terracotta text-vibe-light hover:bg-vibe-earth transition-colors shrink-0 self-start sm:self-center"
+            >
+              {copiedIdx === -1 ? (
+                <>
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  <span>скопировано</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>скопировать</span>
+                </>
+              )}
+            </button>
+          </div>
+        </motion.div>
+
+        {/* prompt card grid — order driven by the shuffle state */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {prompts.map((p, i) => {
+          {order.map((origIdx, i) => {
+            const p = prompts[origIdx];
             const Icon = p.icon;
             const a = accentMap[p.accent];
-            const copied = copiedIdx === i;
+            const copied = copiedIdx === origIdx;
             return (
               <motion.article
-                key={p.title}
+                key={origIdx}
+                layout
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-10%' }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
+                transition={{ duration: 0.5, delay: i * 0.05, layout: { duration: 0.3 } }}
                 className={`group relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light/75 backdrop-blur-md p-5 transition-all duration-300 hover:-translate-y-1 ${a.border} hover:shadow-brutal-sm flex flex-col overflow-hidden`}
               >
                 {/* colored accent bar on the left edge — visual hierarchy per type */}
@@ -188,7 +279,7 @@ export default function VibeCheatsheet() {
                       prompt.vibe
                     </span>
                     <button
-                      onClick={() => copy(p.prompt, i)}
+                      onClick={() => copy(p.prompt, origIdx)}
                       aria-label="Скопировать промпт"
                       className="inline-flex items-center gap-1 font-mono-tech text-[9px] uppercase tracking-wider text-vibe-earth/50 hover:text-vibe-terracotta transition-colors"
                     >

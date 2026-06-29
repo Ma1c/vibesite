@@ -70,23 +70,32 @@ export default function Manifesto() {
           </p>
         </motion.div>
 
-        {/* side-by-side before/after code comparison — the visual the VLM flagged as missing */}
+        {/* side-by-side before/after code comparison — the visual the VLM flagged as missing.
+            Now with explanation captions + a transition arrow between the cards. */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-10%' }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          className="mt-12 grid sm:grid-cols-2 gap-4 max-w-4xl"
+          className="mt-12 max-w-4xl"
         >
-          {/* БЫЛО — the old way */}
-          <div className="relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-earth/10 bg-vibe-earth/[0.02]">
-              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/50">
-                было
-              </span>
-              <span className="font-mono-tech text-[10px] text-vibe-earth/40 tabular-nums">~3 часа</span>
-            </div>
-            <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-earth/55 overflow-x-auto whitespace-pre">
+          {/* explanation caption row above the cards */}
+          <div className="flex items-center justify-between mb-3 font-mono-tech text-[11px] uppercase tracking-widest text-vibe-earth/50">
+            <span>ручная сборка · боль</span>
+            <span className="text-vibe-terracotta hidden sm:inline">— vibe →</span>
+            <span>AI-дирижёр · поток</span>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4 relative">
+            {/* БЫЛО — the old way */}
+            <div className="relative rounded-2xl border-2 border-vibe-earth/15 bg-vibe-light overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-earth/10 bg-vibe-earth/[0.02]">
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/50">
+                  было
+                </span>
+                <span className="font-mono-tech text-[10px] text-vibe-earth/40 tabular-nums">~3 часа</span>
+              </div>
+              <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-earth/55 overflow-x-auto whitespace-pre">
 {`$ mkdir app && cd app
 $ npm init -y
 $ npm i react next tailwind...
@@ -97,18 +106,21 @@ $ debug hydration mismatch
 $ git commit -m "wip"
 $ repeat × 12
 $ deploy → fail → retry`}
-            </pre>
-          </div>
-
-          {/* СТАЛО — the vibe way */}
-          <div className="relative rounded-2xl border-2 border-vibe-terracotta bg-vibe-terracotta overflow-hidden shadow-brutal-sm">
-            <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-light/20">
-              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-light/80">
-                стало
-              </span>
-              <span className="font-mono-tech text-[10px] text-vibe-light/70 tabular-nums">~42 сек</span>
+              </pre>
+              <div className="px-4 py-2 border-t border-vibe-earth/10 bg-vibe-earth/[0.02] font-mono-tech text-[10px] text-vibe-earth/45">
+                47 файлов руками · 12 итераций отладки
+              </div>
             </div>
-            <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-light overflow-x-auto whitespace-pre">
+
+            {/* СТАЛО — the vibe way */}
+            <div className="relative rounded-2xl border-2 border-vibe-terracotta bg-vibe-terracotta overflow-hidden shadow-brutal-sm">
+              <div className="flex items-center justify-between px-4 py-2 border-b border-vibe-light/20">
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-light/80">
+                  стало
+                </span>
+                <span className="font-mono-tech text-[10px] text-vibe-light/70 tabular-nums">~42 сек</span>
+              </div>
+              <pre className="p-4 font-mono-tech text-[11px] leading-relaxed text-vibe-light overflow-x-auto whitespace-pre">
 {`$ vibe init --sanctuary
 $ prompt("лендинг как джаз")
 → assembling 200 modules
@@ -118,7 +130,18 @@ $ vibe deploy --prod
 ✓ live in 42 regions
 
 flow: ∞   bugs: 0`}
-            </pre>
+              </pre>
+              <div className="px-4 py-2 border-t border-vibe-light/20 font-mono-tech text-[10px] text-vibe-light/70">
+                1 промпт · 200 модулей · 0 багов
+              </div>
+            </div>
+
+            {/* centre transition arrow (desktop only) */}
+            <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-9 w-9 items-center justify-center rounded-full bg-vibe-light border-2 border-vibe-terracotta text-vibe-terracotta shadow-brutal-sm pointer-events-none">
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </div>
           </div>
         </motion.div>
 

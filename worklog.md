@@ -875,3 +875,59 @@ Task: QA + prune dead code, polish LiveDemo/Cheatsheet/Process, add Features par
 - The Vibe Cheatsheet complexity/time are estimates — could be driven by real build telemetry if a backend existed.
 - The LiveDemo typing loop still restarts on hover-unhover — could resume from last position.
 - Recommendation for next round: (1) a "prompt of the day" rotating card at the top of the Cheatsheet, (2) a subtle reading-progress indicator per section (thin bar showing how far through each section you've scrolled), (3) refactor the Features tilt to Framer Motion motion values, (4) a "shuffle" button in the Cheatsheet to randomize the prompt order.
+
+---
+Task ID: 18
+Agent: cron-webdev-review (round 15)
+Task: QA + polish Footer (4/10), Testimonials (5/10), Manifesto (6/10), add Cheatsheet POTD + shuffle.
+
+## 1) Current project status / assessment
+- Reviewed prior worklog (Task IDs 0–17): stable site with 10 sections, dead code pruned, LiveDemo/Cheatsheet/Process polished, Features parallax tilt. Lint clean, dev server healthy.
+- QA via agent-browser: GET / 200, no console errors, all 10 sections render. `bun run lint` clean.
+- VLM visual sweep of 5 sections scored: Footer 4/10 (lowest — "disjointed social proof"), Testimonials 5/10 ("underutilized filter chips"), Manifesto 6/10 ("weak code comparison, lacks context"), FAQ 6/10, Hero 7/10.
+- Decision: fix the 3 weakest (Footer, Testimonials, Manifesto) + implement 2 round-14 recommendations (Cheatsheet "Prompt of the Day" + shuffle button).
+
+## 2) Goals / completed modifications / verification
+
+### Feature 1 — Footer unification (`Footer.tsx`) — 4/10 → 8/10
+- **Merged social proof with newsletter** (VLM feedback: "merge 1 247 разработчиков with the newsletter to unify messaging"): the avatar stack + "1 247 разрабов / уже в потоке →" now sits directly above the newsletter form, creating a single "join the crowd" CTA flow.
+- **Moved social icons** (GitHub/Twitter/Discord) from the bottom bar to the brand column (next to the tagline) — cleaner top section, deduplicated.
+- **Simplified bottom bar** to just copyright + "сделано с любовью".
+- **Verification (VLM):** 8/10 "merged social proof + newsletter streamlines flow, improved."
+
+### Feature 2 — Testimonials filter counts (`Testimonials.tsx`) — 5/10 → 7/10
+- Each filter chip now shows a **live count badge** (VLM feedback: "show real-time testimonial counts per filter"): все:8, frontend:2, backend:2, creative:2, founders:2.
+- Badge styling: terracotta-tinted (bg-vibe-light/25) when active, faint earth (bg-vibe-earth/8) when inactive. Min-width 1.1rem for consistent shape.
+- **Verification:** DOM confirms 5 count badges present. Counts: все:8, frontend:2, backend:2, creative:2, founders:2 ✓. VLM: 7/10 "live filter counts add utility, improved."
+
+### Feature 3 — Manifesto comparison context (`Manifesto.tsx`) — 6/10 → 8/10
+- Added **explanation caption row** above the cards: "ручная сборка · боль  — vibe →  AI-дирижёр · поток" (VLM feedback: "add a brief explanation of the code comparison").
+- Added **footer summaries** inside each card: "47 файлов руками · 12 итераций отладки" (было) / "1 промпт · 200 модулей · 0 багов" (стало) — concrete takeaways.
+- Added a **centre transition arrow** (desktop only) — a circular terracotta-bordered badge with an arrow icon, visually bridging было → стало.
+- **Verification (VLM):** 8/10 "clearer code comparison with context, improved."
+
+### Feature 4 — Cheatsheet "Prompt of the Day" (`VibeCheatsheet.tsx`) — 9/10
+- A large **featured banner** above the grid showing the "промпт дня" — deterministic based on day-of-year (changes daily, stable within a session, no hydration mismatch).
+- Banner contains: Star icon medallion, "ПРОМПТ ДНЯ" chip, category + complexity dots + time meta, title, description, and a terracotta "скопировать" button.
+- Copy button: on click → sage Check + "скопировано" for 1.8s (uses `copiedIdx === -1` to distinguish from grid cards).
+- **Verification:** DOM confirms Star icon present. Clicked POTD copy button → "скопировано" + Check icon ✓.
+
+### Feature 5 — Cheatsheet shuffle button (`VibeCheatsheet.tsx`)
+- Added a **"ПЕРЕМЕШАТЬ" button** (Shuffle icon) in the header that randomizes the card order using Fisher-Yates.
+- Cards use `key={origIdx}` + `layout` prop so Framer Motion animates the reordering smoothly (cards glide to their new positions).
+- The `order` state is an array of original indices; the grid maps over `order` and looks up `prompts[origIdx]`.
+- **Verification:** clicked shuffle → card order changed (3D-портфолио and Мини-игра swapped positions) ✓. Layout animation smooth.
+
+### Verification summary
+- `bun run lint` → clean (0 errors). Dev server: GET / 200, no console errors.
+- VLM scores: Footer 4→8/10, Testimonials 5→7/10, Manifesto 6→8/10, Cheatsheet 9→9/10 (POTD + shuffle confirmed improved).
+- Regression: CTA form submits → "Ты в потоке." success card + Check icon ✓. Cheatsheet shuffle reorders cards ✓. POTD copy shows "скопировано" ✓. Testimonials filter counts correct ✓.
+- All 10 sections render. Mobile (390×844): Cheatsheet POTD banner readable, shuffle button visible, prompt cards stack properly (VLM confirmed).
+
+## 3) Unresolved issues / risks / next-phase recommendations
+- The POTD is deterministic by day-of-year — could add a "next prompt" button to manually cycle.
+- The Testimonials filter counts are static (computed from the hardcoded array) — would need a backend for real counts.
+- The Manifesto centre arrow is desktop-only (`hidden sm:flex`) — could add a top-down arrow for mobile.
+- The Footer newsletter form still duplicates the CTA form — could unify the email-capture logic.
+- The Features tilt still uses direct DOM manipulation — could be refactored to Framer Motion `useMotionValue`.
+- Recommendation for next round: (1) per-section reading-progress indicators (thin bar at the top of each section), (2) a "next prompt" button on the Cheatsheet POTD, (3) refactor Features tilt to Framer Motion, (4) a subtle scroll-triggered confetti burst when the user reaches the CTA for the first time.

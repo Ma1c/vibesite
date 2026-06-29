@@ -77,21 +77,36 @@ export default function Testimonials() {
             </h2>
           </div>
           <div className="flex items-center gap-4">
-            {/* role filter chips */}
+            {/* role filter chips — with live counts (VLM feedback: "show
+                real-time testimonial counts per filter") */}
             <div className="flex flex-wrap items-center gap-1.5">
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => setFilter(c.id)}
-                  className={`font-mono-tech text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-full border transition-all ${
-                    filter === c.id
-                      ? 'bg-vibe-terracotta text-vibe-light border-vibe-terracotta'
-                      : 'bg-vibe-light/50 text-vibe-earth/60 border-vibe-earth/15 hover:border-vibe-terracotta/50 hover:text-vibe-earth'
-                  }`}
-                >
-                  {c.label}
-                </button>
-              ))}
+              {categories.map((c) => {
+                const count = c.id === 'all'
+                  ? testimonials.length
+                  : testimonials.filter((t) => t.category === c.id).length;
+                const active = filter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setFilter(c.id)}
+                    className={`inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-full border transition-all ${
+                      active
+                        ? 'bg-vibe-terracotta text-vibe-light border-vibe-terracotta'
+                        : 'bg-vibe-light/50 text-vibe-earth/60 border-vibe-earth/15 hover:border-vibe-terracotta/50 hover:text-vibe-earth'
+                    }`}
+                  >
+                    {c.label}
+                    {/* count badge — terracotta-tinted when active, faint when inactive */}
+                    <span className={`inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 rounded-full text-[9px] tabular-nums ${
+                      active
+                        ? 'bg-vibe-light/25 text-vibe-light'
+                        : 'bg-vibe-earth/8 text-vibe-earth/50'
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
             <span className="hidden lg:inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-widest text-vibe-earth/50">
               <span className="h-1.5 w-1.5 rounded-full bg-vibe-sage animate-vibe-pulse" />

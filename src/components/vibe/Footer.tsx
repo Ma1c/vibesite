@@ -46,7 +46,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12">
-        {/* top: brand + newsletter */}
+        {/* top: brand + newsletter — unified social proof */}
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start mb-12">
           {/* brand */}
           <div>
@@ -65,9 +65,36 @@ export default function Footer() {
               <br />
               <span className="text-vibe-terracotta font-semibold">Рутина мертва. Да здравствует поток.</span>
             </p>
-            {/* social proof counter */}
-            <div className="mt-6 flex items-center gap-3">
-              {/* avatar stack */}
+            {/* social icons — moved here from the bottom bar for a cleaner top section */}
+            <div className="mt-6 flex items-center gap-2">
+              {[
+                { icon: Github, label: 'GitHub' },
+                { icon: Twitter, label: 'Twitter' },
+                { icon: MessageCircle, label: 'Discord' },
+              ].map((s) => {
+                const Icon = s.icon;
+                return (
+                  <a
+                    key={s.label}
+                    href="#"
+                    aria-label={s.label}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-vibe-earth/15 text-vibe-earth/50 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* newsletter mini-form — unified with social proof (VLM feedback:
+              "merge 1 247 разработчиков with the newsletter") */}
+          <div className="lg:justify-self-end lg:max-w-sm w-full">
+            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
+              вайб-дайджест
+            </div>
+            {/* unified social proof + CTA — "join 1 247 devs in the flow" */}
+            <div className="flex items-center gap-3 mb-4">
               <div className="flex -space-x-2">
                 {[
                   'bg-vibe-terracotta',
@@ -83,18 +110,11 @@ export default function Footer() {
                   </span>
                 ))}
               </div>
-              <div className="font-mono-tech text-xs text-vibe-earth/60">
-                <span className="font-bold text-vibe-earth">1 247</span> разработчиков
+              <p className="font-mono-tech text-xs text-vibe-earth/65 leading-tight">
+                <span className="font-bold text-vibe-earth">1 247</span> разрабов
                 <br />
-                уже в потоке
-              </div>
-            </div>
-          </div>
-
-          {/* newsletter mini-form */}
-          <div className="lg:justify-self-end lg:max-w-sm w-full">
-            <div className="font-mono-tech text-[10px] uppercase tracking-widest text-vibe-earth/40 mb-3">
-              вайб-дайджест
+                <span className="text-vibe-terracotta">уже в потоке →</span>
+              </p>
             </div>
             {!submitted ? (
               <form onSubmit={onSubmit} className="relative">
@@ -180,31 +200,9 @@ export default function Footer() {
 
         {/* bottom bar */}
         <div className="mt-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-6 border-t border-vibe-earth/10">
-          <div className="flex items-center gap-4">
-            <p className="font-mono-tech text-[11px] text-vibe-earth/45">
-              © {year} vibe{'//'}coding — все вайбы защищены.
-            </p>
-            {/* social icons */}
-            <div className="flex items-center gap-2">
-              {[
-                { icon: Github, label: 'GitHub' },
-                { icon: Twitter, label: 'Twitter' },
-                { icon: MessageCircle, label: 'Discord' },
-              ].map((s) => {
-                const Icon = s.icon;
-                return (
-                  <a
-                    key={s.label}
-                    href="#"
-                    aria-label={s.label}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-vibe-earth/15 text-vibe-earth/50 hover:text-vibe-terracotta hover:border-vibe-terracotta/50 transition-colors"
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </a>
-                );
-              })}
-            </div>
-          </div>
+          <p className="font-mono-tech text-[11px] text-vibe-earth/45">
+            © {year} vibe{'//'}coding — все вайбы защищены.
+          </p>
           <p className="flex items-center gap-1.5 font-mono-tech text-[11px] text-vibe-earth/45">
             сделано с
             <Heart className="h-3 w-3 text-vibe-terracotta fill-vibe-terracotta" />
